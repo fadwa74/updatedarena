@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OlympiAI — The Arena for AI Video Models</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* === CSS VARIABLES === */
+:root {
+  --bg-primary: #050505;
+  --bg-secondary: #0E0E10;
+  --bg-card: #131316;
+  --bg-card-hover: #1a1a1f;
+  --border: rgba(255,255,255,0.08);
+  --border-hover: rgba(255,255,255,0.14);
+  --text-primary: #FFFFFF;
+  --text-secondary: #A0A0A0;
+  --text-tertiary: #666666;
+  --gold: #F5C451;
+  --gold-dim: rgba(245,196,81,0.15);
+  --accent: #4F7DFF;
+  --accent-dim: rgba(79,125,255,0.12);
+  --success: #39D98A;
+  --danger: #FF5E5E;
+  --glass-bg: rgba(255,255,255,0.03);
+  --glass-bg-hover: rgba(255,255,255,0.06);
+  --glass-border: rgba(255,255,255,0.08);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 8px 32px rgba(0,0,0,0.4);
+  --shadow-lg: 0 16px 64px rgba(0,0,0,0.5);
+  --shadow-glow: 0 0 40px rgba(79,125,255,0.08);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-apple: cubic-bezier(0.286, 0, 0.06, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+  --nav-height: 56px;
+}
+
+[data-theme="light"] {
+  --bg-primary: #FAFAFA;
+  --bg-secondary: #F0F0F2;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F5F5F7;
+  --border: rgba(0,0,0,0.08);
+  --border-hover: rgba(0,0,0,0.14);
+  --text-primary: #1D1D1F;
+  --text-secondary: #6E6E73;
+  --text-tertiary: #999999;
+  --glass-bg: rgba(255,255,255,0.7);
+  --glass-bg-hover: rgba(255,255,255,0.85);
+  --glass-border: rgba(0,0,0,0.06);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-md: 0 8px 32px rgba(0,0,0,0.08);
+  --shadow-lg: 0 16px 64px rgba(0,0,0,0.1);
+  --shadow-glow: 0 0 40px rgba(79,125,255,0.04);
+}
+
+/* === RESET & BASE === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body {
+  font-family: var(--font);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.5s var(--ease-smooth), color 0.5s var(--ease-smooth);
+  line-height: 1.5;
+}
+::selection { background: var(--accent); color: white; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
+input, textarea { font-family: inherit; color: inherit; }
+a { text-decoration: none; color: inherit; }
+
+.chess-grid {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.025;
+  background-image:
+    linear-gradient(var(--text-primary) 1px, transparent 1px),
+    linear-gradient(90deg, var(--text-primary) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridDrift 60s linear infinite;
+}
+[data-theme="light"] .chess-grid { opacity: 0.03; }
+
+@keyframes gridDrift {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(60px, 60px); }
+}
+
+.gradient-orb {
+  position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+  filter: blur(120px); opacity: 0.4; will-change: transform;
+}
+.orb-1 {
+  width: 600px; height: 600px; top: -200px; left: -200px;
+  background: radial-gradient(circle, rgba(79,125,255,0.15) 0%, transparent 70%);
+  animation: orbFloat1 20s ease-in-out infinite;
+}
+.orb-2 {
+  width: 500px; height: 500px; bottom: -150px; right: -100px;
+  background: radial-gradient(circle, rgba(245,196,81,0.1) 0%, transparent 70%);
+  animation: orbFloat2 25s ease-in-out infinite;
+}
+.orb-3 {
+  width: 400px; height: 400px; top: 40%; left: 50%;
+  background: radial-gradient(circle, rgba(57,217,138,0.06) 0%, transparent 70%);
+  animation: orbFloat3 30s ease-in-out infinite;
+}
+[data-theme="light"] .gradient-orb { opacity: 0.2; }
+
+@keyframes orbFloat1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(100px, 80px) scale(1.1); }
+}
+@keyframes orbFloat2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-80px, -60px) scale(1.15); }
+}
+@keyframes orbFloat3 {
+  0%, 100% { transform: translate(-50%, 0) scale(1); }
+  33% { transform: translate(-40%, 40px) scale(0.9); }
+  66% { transform: translate(-60%, -30px) scale(1.1); }
+}
+
+.page { display: none; position: relative; z-index: 1; min-height: 100vh; }
+.page.active { display: block; animation: pageIn 0.6s var(--ease-out-expo); }
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.section-title {
+  font-size: clamp(32px, 5vw, 56px); font-weight: 700;
+  letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 8px;
+}
+.section-subtitle {
+  font-size: clamp(15px, 2vw, 18px); color: var(--text-secondary);
+  font-weight: 400; max-width: 500px;
+}
+
+/* === NAVIGATION === */
+.nav-bar {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+  z-index: 1000; width: auto; max-width: calc(100% - 32px);
+  animation: navSlideIn 0.8s var(--ease-out-expo) 0.2s both;
+}
+@keyframes navSlideIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.nav-inner {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px 6px 16px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.nav-inner:hover { background: var(--glass-bg-hover); }
+
+.nav-logo {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 600; letter-spacing: -0.02em;
+  white-space: nowrap; padding-right: 8px;
+  border-right: 1px solid var(--border);
+  margin-right: 4px;
+  transition: opacity 0.2s;
+}
+.nav-logo:hover { opacity: 0.8; }
+.logo-icon { color: var(--accent); }
+
+.nav-tabs {
+  display: flex; align-items: center; gap: 2px;
+  position: relative;
+}
+.nav-tab {
+  position: relative; z-index: 1;
+  padding: 7px 14px; font-size: 13px; font-weight: 500;
+  color: var(--text-secondary); border-radius: var(--radius-pill);
+  transition: color 0.25s var(--ease-smooth);
+  white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text-primary); }
+.nav-tab.active {
+  color: var(--text-primary);
+  background: var(--glass-bg-hover);
+}
+
+.theme-toggle {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 50%;
+  margin-left: 4px;
+  transition: background 0.2s, transform 0.2s var(--ease-spring);
+}
+.theme-toggle:hover { background: var(--glass-bg-hover); transform: scale(1.05); }
+.theme-toggle:active { transform: scale(0.95); }
+.icon-sun { display: none; }
+.icon-moon { display: block; }
+[data-theme="light"] .icon-sun { display: block; }
+[data-theme="light"] .icon-moon { display: none; }
+
+/* === HERO === */
+.hero {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 120px 24px 80px;
+  position: relative;
+}
+.hero-content {
+  text-align: center; max-width: 720px; width: 100%;
+  animation: heroIn 1s var(--ease-out-expo) 0.4s both;
+}
+@keyframes heroIn {
+  from { opacity: 0; transform: translateY(30px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.hero-bg-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.2;
+  z-index: 0;
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px; margin-bottom: 32px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  font-size: 13px; font-weight: 500; color: var(--text-secondary);
+  animation: badgeIn 0.6s var(--ease-out-expo) 0.6s both;
+}
+@keyframes badgeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.badge-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--success); animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.hero-title {
+  font-size: clamp(40px, 8vw, 88px); font-weight: 800;
+  letter-spacing: -0.04em; line-height: 1.05;
+  margin-bottom: 20px;
+  background: linear-gradient(180deg, var(--text-primary) 40%, var(--text-secondary) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: titleIn 0.8s var(--ease-out-expo) 0.5s both;
+}
+@keyframes titleIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-subtitle {
+  font-size: clamp(16px, 2.5vw, 20px); color: var(--text-secondary);
+  font-weight: 400; margin-bottom: 48px; line-height: 1.5;
+  animation: subtitleIn 0.8s var(--ease-out-expo) 0.7s both;
+}
+@keyframes subtitleIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-input-wrap {
+  display: flex; align-items: flex-end; gap: 8px;
+  padding: 8px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  transition: border-color 0.3s, box-shadow 0.3s;
+  animation: inputIn 0.8s var(--ease-out-expo) 0.8s both;
+}
+.hero-input-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+@keyframes inputIn {
+  from { opacity: 0; transform: translateY(15px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.hero-input {
+  flex: 1; padding: 12px 16px; background: transparent; border: none;
+  font-size: 15px; color: var(--text-primary); resize: none;
+  outline: none; min-height: 44px; max-height: 120px; line-height: 1.5;
+}
+.hero-input::placeholder { color: var(--text-tertiary); }
+
+.btn-generate {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 24px; background: var(--accent);
+  color: white; font-size: 14px; font-weight: 600;
+  border-radius: var(--radius-md); white-space: nowrap;
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.3s, filter 0.2s;
+  box-shadow: 0 4px 16px rgba(79,125,255,0.3);
+}
+.btn-generate:hover { transform: scale(1.03); box-shadow: 0 6px 24px rgba(79,125,255,0.4); filter: brightness(1.1); }
+.btn-generate:active { transform: scale(0.97); }
+.btn-generate svg { transition: transform 0.2s var(--ease-spring); }
+.btn-generate:hover svg { transform: translateX(3px); }
+
+.hero-stats {
+  display: flex; align-items: center; justify-content: center; gap: 32px;
+  margin-top: 64px;
+  animation: statsIn 0.8s var(--ease-out-expo) 1s both;
+}
+@keyframes statsIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.stat { text-align: center; }
+.stat-number { display: block; font-size: 28px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-primary); }
+.stat-label { font-size: 13px; color: var(--text-tertiary); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-divider { width: 1px; height: 40px; background: var(--border); }
+
+/* === COMPARE === */
+.compare-section {
+  padding: 120px 24px 80px; max-width: 1200px; margin: 0 auto;
+}
+.compare-header { text-align: center; margin-bottom: 48px; }
+.compare-header .section-subtitle { margin: 0 auto; }
+.compare-prompt-display {
+  display: flex; align-items: center; gap: 12px; justify-content: center;
+  padding: 12px 24px; margin-bottom: 40px;
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  max-width: 700px; margin-left: auto; margin-right: auto; margin-bottom: 40px;
+}
+.prompt-label {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--accent); padding: 3px 10px;
+  background: var(--accent-dim); border-radius: var(--radius-pill);
+}
+.prompt-text { font-size: 14px; color: var(--text-secondary); }
+
+.compare-grid {
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  gap: 24px; align-items: center; margin-bottom: 40px;
+}
+
+.contender-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 20px; overflow: hidden;
+  transition: transform 0.4s var(--ease-spring), box-shadow 0.4s, border-color 0.3s;
+  animation: cardSlideUp 0.7s var(--ease-out-expo) both;
+}
+.contender-card:nth-child(1) { animation-delay: 0.2s; }
+.contender-card:nth-child(3) { animation-delay: 0.35s; }
+@keyframes cardSlideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.contender-card:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--border-hover);
+}
+.contender-card.winner {
+  border-color: var(--success);
+  box-shadow: 0 0 30px rgba(57,217,138,0.1);
+}
+.contender-card.loser { opacity: 0.5; transform: scale(0.97); }
+
+.contender-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.contender-label {
+  font-size: 12px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--text-tertiary);
+}
+.contender-elo {
+  font-size: 14px; font-weight: 700; color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.3s var(--ease-spring);
+}
+.contender-elo.bump { animation: eloBump 0.5s var(--ease-spring); }
+@keyframes eloBump {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.video-container {
+  position: relative; aspect-ratio: 16/9; border-radius: var(--radius-md);
+  overflow: hidden; background: var(--bg-secondary); margin-bottom: 16px;
+}
+.video-container video {
+  width: 100%; height: 100%; object-fit: cover; display: none;
+}
+.video-placeholder {
+  position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; background: var(--bg-secondary);
+}
+.video-play-icon { color: var(--text-tertiary); opacity: 0.5; }
+.video-shimmer {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.03), transparent);
+  animation: shimmer 2s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.btn-vote {
+  width: 100%; padding: 14px 24px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: var(--glass-bg); border: 1px solid var(--border);
+  border-radius: var(--radius-md); font-size: 14px; font-weight: 600;
+  color: var(--text-primary);
+  transition: transform 0.2s var(--ease-spring), background 0.2s, border-color 0.2s, box-shadow 0.3s;
+}
+.btn-vote:hover {
+  background: var(--glass-bg-hover); border-color: var(--border-hover);
+  transform: scale(1.03); box-shadow: var(--shadow-sm);
+}
+.btn-vote:active { transform: scale(0.97); }
+.btn-vote.voted {
+  background: var(--accent-dim); border-color: var(--accent); color: var(--accent);
+}
+.vote-icon { font-size: 16px; }
+
+.vs-divider {
+  display: flex; align-items: center; justify-content: center;
+}
+.vs-text {
+  display: flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--bg-card); border: 1px solid var(--border);
+  font-size: 12px; font-weight: 800; letter-spacing: 0.1em;
+  color: var(--text-tertiary);
+  animation: vsPulse 3s ease-in-out infinite;
+}
+@keyframes vsPulse {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 20px rgba(245,196,81,0.1); }
+}
+
+.vote-result {
+  text-align: center; margin-bottom: 32px;
+  animation: resultIn 0.5s var(--ease-out-expo);
+}
+@keyframes resultIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.result-inner { display: inline-flex; align-items: center; gap: 16px; padding: 12px 24px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-pill); }
+.result-icon { font-size: 20px; color: var(--gold); }
+.result-text { font-size: 15px; font-weight: 600; }
+.elo-change { display: flex; gap: 8px; }
+.elo-up { color: var(--success); font-weight: 700; font-size: 14px; }
+.elo-down { color: var(--danger); font-weight: 700; font-size: 14px; }
+
+.compare-actions {
+  display: flex; gap: 12px; justify-content: center;
+}
+.btn-secondary {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 20px; font-size: 13px; font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--glass-bg); border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  transition: transform 0.2s var(--ease-spring), color 0.2s, border-color 0.2s;
+}
+.btn-secondary:hover { color: var(--text-primary); border-color: var(--border-hover); transform: scale(1.03); }
+.btn-secondary:active { transform: scale(0.97); }
+
+/* === LEADERBOARD === */
+.leaderboard-section {
+  padding: 120px 24px 80px; max-width: 900px; margin: 0 auto;
+}
+.leaderboard-header { text-align: center; margin-bottom: 64px; }
+
+.leaderboard-list {
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+.rank-card {
+  display: grid; grid-template-columns: 56px 1fr auto;
+  align-items: center; gap: 16px;
+  padding: 16px 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: transform 0.4s var(--ease-spring), box-shadow 0.4s, border-color 0.3s, background 0.3s;
+  animation: rankCardIn 0.5s var(--ease-out-expo) both;
+}
+.rank-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-hover);
+}
+.rank-card.champion {
+  grid-template-columns: 56px 1fr auto;
+  padding: 24px 32px;
+  background: linear-gradient(135deg, var(--bg-card) 0%, rgba(245,196,81,0.04) 100%);
+  border-color: rgba(245,196,81,0.2);
+}
+.rank-card.champion:hover {
+  border-color: rgba(245,196,81,0.35);
+  box-shadow: 0 8px 40px rgba(245,196,81,0.08);
+}
+
+@keyframes rankCardIn {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.rank-badge {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 800;
+  background: var(--glass-bg); border: 1px solid var(--border);
+  color: var(--text-tertiary);
+  transition: transform 0.3s var(--ease-spring);
+}
+.rank-card:hover .rank-badge { transform: scale(1.08); }
+.rank-1 .rank-badge { background: var(--gold-dim); border-color: rgba(245,196,81,0.3); color: var(--gold); }
+.rank-2 .rank-badge { background: rgba(192,192,210,0.1); border-color: rgba(192,192,210,0.2); color: #C0C0D2; }
+.rank-3 .rank-badge { background: rgba(205,127,50,0.1); border-color: rgba(205,127,50,0.2); color: #CD7F32; }
+.champion .rank-badge {
+  width: 52px; height: 52px; font-size: 20px;
+  background: var(--gold-dim); border-color: rgba(245,196,81,0.4); color: var(--gold);
+  box-shadow: 0 0 20px rgba(245,196,81,0.15);
+}
+
+.rank-info { min-width: 0; }
+.rank-name {
+  font-size: 15px; font-weight: 600; margin-bottom: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.champion .rank-name { font-size: 18px; }
+.rank-meta { font-size: 12px; color: var(--text-tertiary); display: flex; gap: 12px; }
+
+.rank-score { text-align: right; }
+.rank-elo {
+  font-size: 24px; font-weight: 700; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s;
+}
+.champion .rank-elo { font-size: 32px; color: var(--gold); }
+.rank-change {
+  font-size: 12px; font-weight: 600; margin-top: 2px;
+  display: flex; align-items: center; justify-content: flex-end; gap: 4px;
+}
+.rank-change.up { color: var(--success); }
+.rank-change.down { color: var(--danger); }
+.rank-change.same { color: var(--text-tertiary); }
+
+.champion-crown {
+  position: absolute; top: -8px; right: 24px;
+  font-size: 20px; filter: drop-shadow(0 2px 4px rgba(245,196,81,0.3));
+  animation: crownFloat 3s ease-in-out infinite;
+}
+@keyframes crownFloat {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-4px) rotate(3deg); }
+}
+.rank-card { position: relative; }
+
+/* === METHODOLOGY === */
+.methodology-section {
+  padding: 120px 24px 80px; max-width: 1100px; margin: 0 auto;
+}
+.methodology-header { text-align: center; margin-bottom: 64px; }
+.methodology-header .section-subtitle { margin: 0 auto; }
+.methodology-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.method-card {
+  padding: 32px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  transition: transform 0.4s var(--ease-spring), box-shadow 0.4s, border-color 0.3s;
+  animation: methodIn 0.6s var(--ease-out-expo) both;
+}
+.method-card:nth-child(1) { animation-delay: 0.1s; }
+.method-card:nth-child(2) { animation-delay: 0.2s; }
+.method-card:nth-child(3) { animation-delay: 0.3s; }
+.method-card:nth-child(4) { animation-delay: 0.4s; }
+.method-card:nth-child(5) { animation-delay: 0.5s; }
+.method-card:nth-child(6) { animation-delay: 0.6s; }
+@keyframes methodIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.method-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-hover);
+}
+
+.method-number {
+  font-size: 13px; font-weight: 700; color: var(--accent);
+  letter-spacing: 0.08em; margin-bottom: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.method-title {
+  font-size: 20px; font-weight: 700; letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+.method-desc {
+  font-size: 14px; line-height: 1.7; color: var(--text-secondary);
+}
+.method-formula {
+  margin: 16px 0; padding: 16px;
+  background: var(--glass-bg); border: 1px solid var(--border);
+  border-radius: var(--radius-md); text-align: center;
+}
+.method-formula code {
+  font-size: 14px; font-family: 'SF Mono', 'Fira Code', monospace;
+  color: var(--gold); letter-spacing: 0.02em;
+}
+
+/* === ABOUT === */
+.about-section {
+  padding: 120px 24px 80px; max-width: 900px; margin: 0 auto;
+}
+.about-header { text-align: center; margin-bottom: 64px; }
+
+.about-content {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.about-card {
+  padding: 32px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  transition: transform 0.4s var(--ease-spring), box-shadow 0.4s, border-color 0.3s;
+  animation: aboutIn 0.6s var(--ease-out-expo) both;
+}
+.about-card:nth-child(1) { animation-delay: 0.1s; }
+.about-card:nth-child(2) { animation-delay: 0.2s; }
+.about-card:nth-child(3) { animation-delay: 0.3s; }
+.about-card:nth-child(4) { animation-delay: 0.4s; }
+@keyframes aboutIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.about-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-hover);
+}
+.about-card-title {
+  font-size: 18px; font-weight: 700; letter-spacing: -0.02em;
+  margin-bottom: 12px; color: var(--text-primary);
+}
+.about-card-text {
+  font-size: 14px; line-height: 1.7; color: var(--text-secondary);
+}
+
+/* === ANIMATIONS === */
+.stagger-in > * {
+  opacity: 0; transform: translateY(16px);
+  animation: staggerItem 0.5s var(--ease-out-expo) forwards;
+}
+.stagger-in > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger-in > *:nth-child(2) { animation-delay: 0.1s; }
+.stagger-in > *:nth-child(3) { animation-delay: 0.15s; }
+.stagger-in > *:nth-child(4) { animation-delay: 0.2s; }
+.stagger-in > *:nth-child(5) { animation-delay: 0.25s; }
+.stagger-in > *:nth-child(6) { animation-delay: 0.3s; }
+.stagger-in > *:nth-child(7) { animation-delay: 0.35s; }
+.stagger-in > *:nth-child(8) { animation-delay: 0.4s; }
+@keyframes staggerItem {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.elo-animate {
+  animation: eloCountUp 0.6s var(--ease-out-expo);
+}
+@keyframes eloCountUp {
+  0% { transform: translateY(-10px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* === LOADING === */
+.loading-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(5,5,5,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  animation: overlayIn 0.3s var(--ease-smooth);
+}
+[data-theme="light"] .loading-overlay { background: rgba(250,250,250,0.85); }
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.loading-content { text-align: center; width: 280px; }
+
+.loading-bar {
+  height: 2px; background: var(--border); border-radius: 2px;
+  overflow: hidden; margin-bottom: 20px;
+}
+.loading-progress {
+  height: 100%; width: 0%; border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  transition: width 0.4s var(--ease-out-expo);
+}
+
+.loading-text {
+  font-size: 14px; font-weight: 500; color: var(--text-secondary);
+  transition: opacity 0.3s;
+  min-height: 20px;
+}
+.loading-text.fade { animation: textFade 0.4s ease-in-out; }
+@keyframes textFade {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* === LIGHT MODE === */
+[data-theme="light"] .contender-card { background: var(--bg-card); }
+[data-theme="light"] .btn-vote:hover { background: rgba(79,125,255,0.06); }
+[data-theme="light"] .rank-card.champion {
+  background: linear-gradient(135deg, #FFFFFF 0%, rgba(245,196,81,0.06) 100%);
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 900px) {
+  .compare-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .vs-divider { order: 0; }
+  .vs-text { width: 40px; height: 40px; font-size: 11px; }
+  .about-content { grid-template-columns: 1fr; }
+  .methodology-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .nav-bar { top: 8px; max-width: calc(100% - 16px); }
+  .nav-inner { padding: 4px 6px 4px 12px; gap: 4px; }
+  .nav-logo span { display: none; }
+  .nav-logo { border-right: none; padding-right: 4px; margin-right: 0; }
+  .nav-tab { padding: 6px 10px; font-size: 12px; }
+  .hero { padding: 100px 16px 60px; }
+  .hero-input-wrap { flex-direction: column; }
+  .btn-generate { width: 100%; justify-content: center; }
+  .hero-stats { gap: 20px; margin-top: 48px; }
+  .stat-number { font-size: 22px; }
+  .compare-section, .leaderboard-section, .methodology-section, .about-section {
+    padding: 100px 16px 60px;
+  }
+  .rank-card { grid-template-columns: 44px 1fr auto; padding: 12px 16px; gap: 12px; }
+  .rank-badge { width: 36px; height: 36px; font-size: 14px; }
+  .rank-elo { font-size: 20px; }
+  .champion .rank-elo { font-size: 24px; }
+  .compare-actions { flex-direction: column; }
+  .btn-secondary { justify-content: center; }
+}
+</style>
+</head>
+<body>
+<!-- Chess grid background -->
+<div class="chess-grid" id="chessGrid"></div>
+
+<!-- Gradient orbs -->
+<div class="gradient-orb orb-1"></div>
+<div class="gradient-orb orb-2"></div>
+<div class="gradient-orb orb-3"></div>
+
+<!-- Navigation -->
+<nav class="nav-bar" id="navBar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo" id="navLogo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="logo-icon">
+        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+      <span>OlympiAI</span>
+    </a>
+    <div class="nav-tabs" id="navTabs">
+      <button class="nav-tab active" data-page="hero" id="tabHero">Home</button>
+      <button class="nav-tab" data-page="compare" id="tabCompare">Compare</button>
+      <button class="nav-tab" data-page="leaderboard" id="tabLeaderboard">Leaderboard</button>
+      <button class="nav-tab" data-page="methodology" id="tabMethodology">Methodology</button>
+      <button class="nav-tab" data-page="about" id="tabAbout">About</button>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<!-- Hero Page -->
+<main class="page active" id="pageHero">
+  <section class="hero" id="heroSection">
+<video class="hero-bg-video" autoplay muted loop playsinline src="./assets/dragon.mp4"></video>     
+      <h1 class="hero-title" id="heroTitle">The Arena for<br>AI Video Models</h1>
+      <p class="hero-subtitle" id="heroSubtitle">Blind comparisons. Fair rankings. Powered by Elo.</p>
+      <div class="hero-input-wrap" id="heroInputWrap">
+        <textarea class="hero-input" id="promptInput" placeholder="Describe a video scenario to battle..." rows="1"></textarea>
+        <button class="btn-generate" id="btnGenerate">
+          <span class="btn-text">Generate Battle</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+      <div class="hero-stats" id="heroStats">
+        <div class="stat"><span class="stat-number" id="statBattles">2,847</span><span class="stat-label">Battles</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-number" id="statModels">8</span><span class="stat-label">Models</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-number" id="statVotes">14,203</span><span class="stat-label">Votes</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Compare Page -->
+<main class="page" id="pageCompare">
+  <section class="compare-section" id="compareSection">
+    <div class="compare-header">
+      <h2 class="section-title" id="compareTitle">Arena Battle</h2>
+      <p class="section-subtitle" id="compareSubtitle">Watch two AI models compete. Vote for the better video.</p>
+    </div>
+    <div class="compare-prompt-display" id="comparePromptDisplay">
+      <span class="prompt-label">Prompt</span>
+      <span class="prompt-text" id="currentPrompt">A golden retriever running through a field of sunflowers at sunset, cinematic slow motion</span>
+    </div>
+    <div class="compare-grid" id="compareGrid">
+      <div class="contender-card" id="contenderA" data-contender="A">
+        <div class="contender-header">
+          <span class="contender-label">Contender A</span>
+          <span class="contender-elo" id="eloA">1520</span>
+        </div>
+        <div class="video-container" id="videoContainerA">
+          <div class="video-placeholder" id="videoPlaceholderA">
+            <div class="video-play-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="video-shimmer"></div>
+          </div>
+          <video id="videoA" muted loop playsinline></video>
+        </div>
+        <button class="btn-vote" id="voteA" data-vote="A">
+          <span class="vote-icon">♔</span>
+          <span class="vote-text">Vote for A</span>
+        </button>
+      </div>
+      <div class="vs-divider" id="vsDivider">
+        <span class="vs-text">VS</span>
+      </div>
+      <div class="contender-card" id="contenderB" data-contender="B">
+        <div class="contender-header">
+          <span class="contender-label">Contender B</span>
+          <span class="contender-elo" id="eloB">1485</span>
+        </div>
+        <div class="video-container" id="videoContainerB">
+          <div class="video-placeholder" id="videoPlaceholderB">
+            <div class="video-play-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="video-shimmer"></div>
+          </div>
+          <video id="videoB" muted loop playsinline></video>
+        </div>
+        <button class="btn-vote" id="voteB" data-vote="B">
+          <span class="vote-icon">♔</span>
+          <span class="vote-text">Vote for B</span>
+        </button>
+      </div>
+    </div>
+    <div class="vote-result" id="voteResult" style="display:none">
+      <div class="result-inner">
+        <span class="result-icon" id="resultIcon">♛</span>
+        <span class="result-text" id="resultText">Model A wins!</span>
+        <div class="elo-change" id="eloChange">
+          <span class="elo-up" id="eloUp">+12</span>
+          <span class="elo-down" id="eloDown">-12</span>
+        </div>
+      </div>
+    </div>
+    <div class="compare-actions" id="compareActions">
+      <button class="btn-secondary" id="btnNewBattle">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        New Battle
+      </button>
+      <button class="btn-secondary" id="btnSkip">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+        Skip
+      </button>
+    </div>
+  </section>
+</main>
+
+<!-- Leaderboard Page -->
+<main class="page" id="pageLeaderboard">
+  <section class="leaderboard-section" id="leaderboardSection">
+    <div class="leaderboard-header">
+      <h2 class="section-title" id="leaderboardTitle">Rankings</h2>
+      <p class="section-subtitle" id="leaderboardSubtitle">Live Elo ratings. Updated after every battle.</p>
+    </div>
+    <div class="leaderboard-list" id="leaderboardList">
+      <!-- Filled by JS -->
+    </div>
+  </section>
+</main>
+
+<!-- Methodology Page -->
+<main class="page" id="pageMethodology">
+  <section class="methodology-section" id="methodologySection">
+    <div class="methodology-header">
+      <h2 class="section-title" id="methodologyTitle">Methodology</h2>
+      <p class="section-subtitle" id="methodologySubtitle">How the Elo rating system determines the best AI video model.</p>
+    </div>
+    <div class="methodology-grid" id="methodologyGrid">
+      <div class="method-card" id="methodCard1">
+        <div class="method-number">01</div>
+        <h3 class="method-title">Blind Comparison</h3>
+        <p class="method-desc">Two AI models generate videos from the same prompt. Viewers see both videos without knowing which model produced which — ensuring pure quality judgment.</p>
+      </div>
+      <div class="method-card" id="methodCard2">
+        <div class="method-number">02</div>
+        <h3 class="method-title">Elo Rating System</h3>
+        <p class="method-desc">Originally designed for chess, the Elo system calculates relative skill levels. Winners gain points, losers lose points. The magnitude depends on the expected outcome.</p>
+      </div>
+      <div class="method-card" id="methodCard3">
+        <div class="method-number">03</div>
+        <h3 class="method-title">Expected Score</h3>
+        <div class="method-formula" id="methodFormula">
+          <code>E_A = 1 / (1 + 10^((R_B - R_A) / 400))</code>
+        </div>
+        <p class="method-desc">The expected score predicts how likely a model is to win based on current ratings. Upsetting a higher-rated model yields more points.</p>
+      </div>
+      <div class="method-card" id="methodCard4">
+        <div class="method-number">04</div>
+        <h3 class="method-title">Rating Update</h3>
+        <div class="method-formula" id="methodFormula2">
+          <code>R'_A = R_A + K × (S_A - E_A)</code>
+        </div>
+        <p class="method-desc">After each battle, ratings update using the K-factor (set to 32). The actual result is compared against expectations to produce the new rating.</p>
+      </div>
+      <div class="method-card" id="methodCard5">
+        <div class="method-number">05</div>
+        <h3 class="method-title">Convergence</h3>
+        <p class="method-desc">Over hundreds of battles, ratings stabilize to reflect true model strength. The more battles a model participates in, the more reliable its rating becomes.</p>
+      </div>
+      <div class="method-card" id="methodCard6">
+        <div class="method-number">06</div>
+        <h3 class="method-title">Fairness Guarantees</h3>
+        <p class="method-desc">Models are randomly paired. Prompt diversity prevents specialization. Blind voting eliminates brand bias. The system is mathematically self-correcting.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- About Page -->
+<main class="page" id="pageAbout">
+  <section class="about-section" id="aboutSection">
+    <div class="about-header">
+      <h2 class="section-title" id="aboutTitle">About OlympiAI</h2>
+      <p class="section-subtitle" id="aboutSubtitle">Building the definitive benchmark for AI video generation.</p>
+    </div>
+    <div class="about-content" id="aboutContent">
+      <div class="about-card" id="aboutCard1">
+        <h3 class="about-card-title">The Mission</h3>
+        <p class="about-card-text">AI video generation is evolving rapidly. But how do we know which model is truly the best? Benchmarks are often biased, cherry-picked, or easily gamed. OlympiAI provides an objective, crowd-sourced arena where models compete head-to-head under identical conditions.</p>
+      </div>
+      <div class="about-card" id="aboutCard2">
+        <h3 class="about-card-title">Why Elo?</h3>
+        <p class="about-card-text">The Elo rating system has been the gold standard for competitive ranking since the 1960s. It powers chess, esports, and matchmaking systems worldwide. By adapting it for AI video, we get a provably fair, self-correcting ranking that improves with every battle.</p>
+      </div>
+      <div class="about-card" id="aboutCard3">
+        <h3 class="about-card-title">Open & Transparent</h3>
+        <p class="about-card-text">All battle results are public. Ratings are updated in real-time. The methodology is open-source. We believe the best way to evaluate AI is through transparency and community participation.</p>
+      </div>
+      <div class="about-card" id="aboutCard4">
+        <h3 class="about-card-title">Get Involved</h3>
+        <p class="about-card-text">Every vote matters. Whether you're a researcher, developer, or AI enthusiast, your judgment shapes the rankings. Join the arena, cast your votes, and help determine which AI video model reigns supreme.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay" style="display:none">
+  <div class="loading-content">
+    <div class="loading-bar"><div class="loading-progress" id="loadingProgress"></div></div>
+    <p class="loading-text" id="loadingText">Generating...</p>
+  </div>
+</div>
+
+<script>
+/* === JAVASCRIPT === */
+
+// ========== APP STATE & DATA ==========
+const state = {
+  currentPage: 'hero',
+  battles: 2847,
+  votes: 14203,
+  kFactor: 32,
+  currentBattle: null,
+  hasVoted: false,
+  previousRanks: null
+};
+
+const models = [
+  { id: 'sora2', name: 'Sora 2', provider: 'OpenAI', elo: 1520, wins: 342, losses: 158, change: 0 },
+  { id: 'veo3', name: 'Veo 3', provider: 'Google', elo: 1485, wins: 310, losses: 190, change: 0 },
+  { id: 'kling3', name: 'Kling V3', provider: 'Kuaishou', elo: 1462, wins: 298, losses: 202, change: 0 },
+  { id: 'runway4', name: 'Gen-4', provider: 'Runway', elo: 1438, wins: 275, losses: 225, change: 0 },
+  { id: 'pika2', name: 'Pika 2.0', provider: 'Pika Labs', elo: 1410, wins: 255, losses: 245, change: 0 },
+  { id: 'minimax', name: 'MiniMax', provider: 'MiniMax', elo: 1385, wins: 230, losses: 270, change: 0 },
+  { id: 'luma2', name: 'Dream Machine 2', provider: 'Luma AI', elo: 1360, wins: 215, losses: 285, change: 0 },
+  { id: 'wan26', name: 'Wan 2.6', provider: 'Alibaba', elo: 1330, wins: 195, losses: 305, change: 0 }
+];
+
+const prompts = [
+  'A golden retriever running through a field of sunflowers at sunset, cinematic slow motion',
+  'A timelapse of a flower blooming in a misty forest, macro lens, soft natural light',
+  'Ocean waves crashing against black volcanic rocks, aerial drone shot, golden hour',
+  'A dancer performing a pirouette in an empty marble hall, single spotlight, dramatic shadows',
+  'Rain falling on a neon-lit Tokyo street at night, reflections on wet pavement',
+  'A hot air balloon drifting over misty mountain valleys at dawn, epic wide shot',
+  'Close-up of a hummingbird feeding from a red flower, super slow motion, vivid colors',
+  'A chef tossing pasta in a flaming pan, kitchen ambiance, warm tones, shallow depth of field'
+];
+
+// Placeholder colored gradients for simulated video
+const videoColors = [
+  'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+  'linear-gradient(135deg, #2d1b69 0%, #11998e 100%)',
+  'linear-gradient(135deg, #0c0c1d 0%, #1a1a3e 50%, #2d2d5e 100%)',
+  'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)',
+  'linear-gradient(135deg, #0f0f23 0%, #1a1a40 50%, #333370 100%)',
+  'linear-gradient(135deg, #141e30 0%, #243b55 100%)'
+];
+
+// ========== NAVIGATION ==========
+function navigateTo(page) {
+  if (state.currentPage === page) return;
+  state.currentPage = page;
+
+  // Update tabs
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.page === page);
+  });
+
+  // Update pages
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+  });
+
+  const pageMap = {
+    hero: 'pageHero',
+    compare: 'pageCompare',
+    leaderboard: 'pageLeaderboard',
+    methodology: 'pageMethodology',
+    about: 'pageAbout'
+  };
+
+  const target = document.getElementById(pageMap[page]);
+  if (target) {
+    target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  if (page === 'leaderboard') renderLeaderboard();
+  if (page === 'compare') setupNewBattle();
+}
+
+document.getElementById('navTabs').addEventListener('click', (e) => {
+  const tab = e.target.closest('.nav-tab');
+  if (tab) navigateTo(tab.dataset.page);
+});
+
+document.getElementById('navLogo').addEventListener('click', (e) => {
+  e.preventDefault();
+  navigateTo('hero');
+});
+
+// ========== THEME TOGGLE ==========
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('olympiai-theme', next);
+}
+
+document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+// Restore saved theme
+(function() {
+  const saved = localStorage.getItem('olympiai-theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+
+// ========== HERO ==========
+// Auto-resize textarea
+const promptInput = document.getElementById('promptInput');
+promptInput.addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = this.scrollHeight + 'px';
+});
+
+// Generate Battle button
+document.getElementById('btnGenerate').addEventListener('click', function() {
+  const prompt = promptInput.value.trim() || prompts[Math.floor(Math.random() * prompts.length)];
+  promptInput.value = '';
+  promptInput.style.height = 'auto';
+  generateBattle(prompt);
+});
+
+// Animate stats counter on load
+function animateCounter(el, target, duration) {
+  const start = 0;
+  const startTime = performance.now();
+  function update(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.round(start + (target - start) * eased);
+    el.textContent = current.toLocaleString();
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+// Intersection observer for stat animations
+const statsObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      animateCounter(document.getElementById('statBattles'), state.battles, 2000);
+      animateCounter(document.getElementById('statModels'), models.length, 1500);
+      animateCounter(document.getElementById('statVotes'), state.votes, 2500);
+      statsObserver.disconnect();
+    }
+  });
+}, { threshold: 0.5 });
+statsObserver.observe(document.getElementById('heroStats'));
+
+// ========== COMPARE / BATTLE ==========
+function getRandomPrompt() {
+  return prompts[Math.floor(Math.random() * prompts.length)];
+}
+
+function pickTwoModels() {
+  const shuffled = [...models].sort(() => Math.random() - 0.5);
+  return [shuffled[0], shuffled[1]];
+}
+async function generateBattle(prompt) {
+  try {
+    showLoading();
+
+    const response = await fetch("http://localhost:5000/api/video/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await response.json();
+
+    console.log(data);
+
+    if (!data.success) {
+      alert(data.error);
+      return;
+    }
+
+    console.log("Battle created!", data);
+
+  } catch (err) {
+    console.error(err);
+    alert("Couldn't connect to backend.");
+  }
+}
+function startBattle(prompt) {
+  navigateTo('compare');
+  showLoading(() => {
+    const [modelA, modelB] = pickTwoModels();
+    state.currentBattle = { modelA, modelB, prompt };
+    state.hasVoted = false;
+
+    // Update UI
+    document.getElementById('currentPrompt').textContent = prompt;
+    document.getElementById('eloA').textContent = modelA.elo;
+    document.getElementById('eloB').textContent = modelB.elo;
+
+    // Simulate video placeholders with different gradient
+    const placeholderA = document.getElementById('videoPlaceholderA');
+    const placeholderB = document.getElementById('videoPlaceholderB');
+    placeholderA.style.background = videoColors[Math.floor(Math.random() * videoColors.length)];
+    placeholderB.style.background = videoColors[Math.floor(Math.random() * videoColors.length)];
+
+    // Reset vote states
+    document.getElementById('voteA').classList.remove('voted');
+    document.getElementById('voteB').classList.remove('voted');
+    document.getElementById('contenderA').classList.remove('winner', 'loser');
+    document.getElementById('contenderB').classList.remove('winner', 'loser');
+    document.getElementById('voteResult').style.display = 'none';
+
+    // Re-trigger card animations
+    const cards = document.querySelectorAll('.contender-card');
+    cards.forEach(card => {
+      card.style.animation = 'none';
+      card.offsetHeight; // force reflow
+      card.style.animation = '';
+    });
+  });
+}
+
+function setupNewBattle() {
+  if (!state.currentBattle) {
+    startBattle(getRandomPrompt());
+  }
+}
+
+// Elo calculation
+function expectedScore(rA, rB) {
+  return 1 / (1 + Math.pow(10, (rB - rA) / 400));
+}
+
+function updateElo(winner, loser) {
+  const eW = expectedScore(winner.elo, loser.elo);
+  const eL = expectedScore(loser.elo, winner.elo);
+  const changeW = Math.round(state.kFactor * (1 - eW));
+  const changeL = Math.round(state.kFactor * (0 - eL));
+
+  winner.elo += changeW;
+  loser.elo += changeL;
+  winner.wins += 1;
+  loser.losses += 1;
+  winner.change = changeW;
+  loser.change = changeL;
+
+  return { changeW, changeL };
+}
+
+// Vote handlers
+document.getElementById('voteA').addEventListener('click', function() {
+  if (state.hasVoted || !state.currentBattle) return;
+  handleVote('A');
+});
+
+document.getElementById('voteB').addEventListener('click', function() {
+  if (state.hasVoted || !state.currentBattle) return;
+  handleVote('B');
+});
+
+function handleVote(choice) {
+  state.hasVoted = true;
+  const battle = state.currentBattle;
+  const winner = choice === 'A' ? battle.modelA : battle.modelB;
+  const loser = choice === 'A' ? battle.modelB : battle.modelA;
+
+  // Update button states
+  document.getElementById('vote' + choice).classList.add('voted');
+
+  // Card animations
+  const winnerCard = document.getElementById('contender' + choice);
+  const loserCard = document.getElementById('contender' + (choice === 'A' ? 'B' : 'A'));
+  winnerCard.classList.add('winner');
+  loserCard.classList.add('loser');
+
+  // Calculate Elo changes
+  const { changeW, changeL } = updateElo(winner, loser);
+
+  // Show result
+  const resultEl = document.getElementById('voteResult');
+  document.getElementById('resultText').textContent = winner.name + ' wins!';
+  document.getElementById('eloUp').textContent = '+' + changeW;
+  document.getElementById('eloDown').textContent = '' + changeL;
+  resultEl.style.display = 'block';
+  resultEl.style.animation = 'none';
+  resultEl.offsetHeight;
+  resultEl.style.animation = '';
+
+  // Animate Elo numbers
+  const eloWinner = document.getElementById('elo' + choice);
+  eloWinner.textContent = winner.elo;
+  eloWinner.classList.add('bump');
+  setTimeout(() => eloWinner.classList.remove('bump'), 500);
+
+  const loserChoice = choice === 'A' ? 'B' : 'A';
+  const eloLoser = document.getElementById('elo' + loserChoice);
+  eloLoser.textContent = loser.elo;
+
+  // Update stats
+  state.battles += 1;
+  state.votes += 1;
+  animateCounter(document.getElementById('statBattles'), state.battles, 800);
+  animateCounter(document.getElementById('statVotes'), state.votes, 800);
+}
+
+// New Battle / Skip buttons
+document.getElementById('btnNewBattle').addEventListener('click', function() {
+  startBattle(getRandomPrompt());
+});
+
+document.getElementById('btnSkip').addEventListener('click', function() {
+  startBattle(getRandomPrompt());
+});
+
+// ========== LEADERBOARD ==========
+function getSortedModels() {
+  return [...models].sort((a, b) => b.elo - a.elo);
+}
+
+function renderLeaderboard() {
+  const list = document.getElementById('leaderboardList');
+  const sorted = getSortedModels();
+
+  // Store previous ranks for change detection
+  if (state.previousRanks) {
+    sorted.forEach((model, i) => {
+      const prevIdx = state.previousRanks.findIndex(m => m.id === model.id);
+      if (prevIdx !== -1) {
+        model.rankChange = prevIdx - i; // positive = moved up
+      } else {
+        model.rankChange = 0;
+      }
+    });
+  }
+  state.previousRanks = sorted.map(m => ({ id: m.id, elo: m.elo }));
+
+  list.innerHTML = '';
+  list.classList.add('stagger-in');
+
+  sorted.forEach((model, index) => {
+    const rank = index + 1;
+    const isChampion = rank === 1;
+    const card = document.createElement('div');
+    card.className = 'rank-card' + (isChampion ? ' champion' : '') + ' rank-' + rank;
+    card.style.animationDelay = (index * 0.06) + 's';
+
+    const badgeContent = rank === 1 ? '♛' : rank;
+    const changeClass = model.change > 0 ? 'up' : model.change < 0 ? 'down' : 'same';
+    const changeText = model.change > 0 ? '↑ +' + model.change : model.change < 0 ? '↓ ' + model.change : '—';
+    const crown = isChampion ? '<span class="champion-crown">♛</span>' : '';
+
+    card.innerHTML = `
+      ${crown}
+      <div class="rank-badge">${badgeContent}</div>
+      <div class="rank-info">
+        <div class="rank-name">${model.name}</div>
+        <div class="rank-meta">
+          <span>${model.provider}</span>
+          <span>${model.wins}W / ${model.losses}L</span>
+        </div>
+      </div>
+      <div class="rank-score">
+        <div class="rank-elo">${model.elo}</div>
+        <div class="rank-change ${changeClass}">${model.change !== 0 ? changeText : ''}</div>
+      </div>
+    `;
+
+    list.appendChild(card);
+  });
+
+  // Reset stagger animation class after done
+  setTimeout(() => list.classList.remove('stagger-in'), 1000);
+}
+
+// ========== LOADING ==========
+const loadingMessages = ['Selecting opponents...', 'Preparing battle...', 'Generating videos...', 'Almost ready...'];
+
+function showLoading(callback) {
+  const overlay = document.getElementById('loadingOverlay');
+  const progress = document.getElementById('loadingProgress');
+  const text = document.getElementById('loadingText');
+
+  overlay.style.display = 'flex';
+  progress.style.width = '0%';
+
+  let msgIndex = 0;
+  const msgInterval = setInterval(() => {
+    msgIndex = (msgIndex + 1) % loadingMessages.length;
+    text.classList.add('fade');
+    setTimeout(() => {
+      text.textContent = loadingMessages[msgIndex];
+      text.classList.remove('fade');
+    }, 200);
+  }, 700);
+
+  // Animate progress bar
+  let pWidth = 0;
+  const progressInterval = setInterval(() => {
+    pWidth += Math.random() * 15 + 5;
+    if (pWidth > 90) pWidth = 90;
+    progress.style.width = pWidth + '%';
+  }, 200);
+
+  setTimeout(() => {
+    clearInterval(msgInterval);
+    clearInterval(progressInterval);
+    progress.style.width = '100%';
+    setTimeout(() => {
+      overlay.style.display = 'none';
+      text.textContent = loadingMessages[0];
+      progress.style.width = '0%';
+      if (callback) callback();
+    }, 300);
+  }, 1800);
+}
+
+// ========== MICRO INTERACTIONS & ANIMATIONS ==========
+
+// Parallax for gradient orbs
+let ticking = false;
+window.addEventListener('mousemove', (e) => {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 20;
+    const y = (e.clientY / window.innerHeight - 0.5) * 20;
+    document.querySelector('.orb-1').style.transform = `translate(${x * 0.5}px, ${y * 0.5}px)`;
+    document.querySelector('.orb-2').style.transform = `translate(${-x * 0.3}px, ${-y * 0.3}px)`;
+    ticking = false;
+  });
+});
+
+// Button press effect
+document.querySelectorAll('button').forEach(btn => {
+  btn.addEventListener('mousedown', () => {
+    btn.style.transform = 'scale(0.96)';
+  });
+  btn.addEventListener('mouseup', () => {
+    btn.style.transform = '';
+  });
+  btn.addEventListener('mouseleave', () => {
+    btn.style.transform = '';
+  });
+});
+
+// Keyboard shortcut: Enter to generate from hero
+promptInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    document.getElementById('btnGenerate').click();
+  }
+});
+
+// Smooth number animation for Elo changes
+function animateValue(el, start, end, duration) {
+  const range = end - start;
+  const startTime = performance.now();
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 4);
+    el.textContent = Math.round(start + range * eased);
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ========== INIT ==========
+document.addEventListener('DOMContentLoaded', () => {
+  // Set initial page
+  navigateTo('hero');
+  // Pre-render leaderboard data
+  renderLeaderboard();
+});
+</script>
+</body>
+</html>
