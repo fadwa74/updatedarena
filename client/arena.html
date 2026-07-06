@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OlympiAI — The Arena for AI Video Models</title>
+<title>Eden  The Arena for AI Video Models</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -225,16 +225,7 @@ a { text-decoration: none; color: inherit; }
   from { opacity: 0; transform: translateY(30px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-.hero-bg-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.2;
-  z-index: 0;
-  pointer-events: none;
-}
+
 .hero-badge {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 6px 16px; margin-bottom: 32px;
@@ -426,6 +417,12 @@ a { text-decoration: none; color: inherit; }
   0% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
 }
+.video-error {
+  position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; flex-direction: column; gap: 8px;
+  background: var(--bg-secondary); color: var(--text-tertiary); font-size: 13px;
+  text-align: center; padding: 20px; line-height: 1.5;
+}
 
 .btn-vote {
   width: 100%; padding: 14px 24px;
@@ -433,7 +430,7 @@ a { text-decoration: none; color: inherit; }
   background: var(--glass-bg); border: 1px solid var(--border);
   border-radius: var(--radius-md); font-size: 14px; font-weight: 600;
   color: var(--text-primary);
-  transition: transform 0.2s var(--ease-spring), background 0.2s, border-color 0.2s, box-shadow 0.3s;
+  transition: transform 0.2s var(--ease-spring), background 0.2s, border-color 0.2s, box-shadow 0.3s, opacity 0.2s;
 }
 .btn-vote:hover {
   background: var(--glass-bg-hover); border-color: var(--border-hover);
@@ -443,6 +440,7 @@ a { text-decoration: none; color: inherit; }
 .btn-vote.voted {
   background: var(--accent-dim); border-color: var(--accent); color: var(--accent);
 }
+.btn-vote:disabled { opacity: 0.4; pointer-events: none; }
 .vote-icon { font-size: 16px; }
 
 .vs-divider {
@@ -494,8 +492,7 @@ a { text-decoration: none; color: inherit; }
 .leaderboard-section {
   padding: 120px 24px 80px; max-width: 900px; margin: 0 auto;
 }
-.leaderboard-header { text-align: center; margin-bottom: 64px; }
-
+.leaderboard-header { text-align: center; margin-bottom: 48px; }
 .leaderboard-list {
   display: flex; flex-direction: column; gap: 12px;
 }
@@ -509,6 +506,7 @@ a { text-decoration: none; color: inherit; }
   border-radius: var(--radius-lg);
   transition: transform 0.4s var(--ease-spring), box-shadow 0.4s, border-color 0.3s, background 0.3s;
   animation: rankCardIn 0.5s var(--ease-out-expo) both;
+  position: relative;
 }
 .rank-card:hover {
   transform: translateY(-4px);
@@ -516,7 +514,6 @@ a { text-decoration: none; color: inherit; }
   border-color: var(--border-hover);
 }
 .rank-card.champion {
-  grid-template-columns: 56px 1fr auto;
   padding: 24px 32px;
   background: linear-gradient(135deg, var(--bg-card) 0%, rgba(245,196,81,0.04) 100%);
   border-color: rgba(245,196,81,0.2);
@@ -525,7 +522,6 @@ a { text-decoration: none; color: inherit; }
   border-color: rgba(245,196,81,0.35);
   box-shadow: 0 8px 40px rgba(245,196,81,0.08);
 }
-
 @keyframes rankCardIn {
   from { opacity: 0; transform: translateX(-20px); }
   to { opacity: 1; transform: translateX(0); }
@@ -581,7 +577,6 @@ a { text-decoration: none; color: inherit; }
   0%, 100% { transform: translateY(0) rotate(-3deg); }
   50% { transform: translateY(-4px) rotate(3deg); }
 }
-.rank-card { position: relative; }
 
 /* === METHODOLOGY === */
 .methodology-section {
@@ -589,12 +584,15 @@ a { text-decoration: none; color: inherit; }
 }
 .methodology-header { text-align: center; margin-bottom: 64px; }
 .methodology-header .section-subtitle { margin: 0 auto; }
+
 .methodology-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  display: grid; grid-template-columns: repeat(3, 1fr);
   gap: 16px;
+  justify-items: center;
 }
 
 .method-card {
+  width: 100%;
   padding: 32px;
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -754,12 +752,218 @@ a { text-decoration: none; color: inherit; }
   background: linear-gradient(135deg, #FFFFFF 0%, rgba(245,196,81,0.06) 100%);
 }
 
+/* === SCROLL REVEAL (additive, works alongside existing page-load animations) === */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s var(--ease-out-expo), transform 0.7s var(--ease-out-expo);
+}
+.reveal-up.is-visible { opacity: 1; transform: translateY(0); }
+
+/* === ABOUT SECTION — ELEVATED === */
+.about-section { position: relative; overflow: visible; }
+.about-glow {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: -1;
+  filter: blur(90px); opacity: 0.55; will-change: transform;
+}
+.about-glow-1 { width: 340px; height: 340px; top: -60px; right: -80px; background: radial-gradient(circle, rgba(79,125,255,0.25) 0%, transparent 70%); animation: aboutGlowFloat1 14s ease-in-out infinite; }
+.about-glow-2 { width: 300px; height: 300px; bottom: 0; left: -90px; background: radial-gradient(circle, rgba(245,196,81,0.18) 0%, transparent 70%); animation: aboutGlowFloat2 18s ease-in-out infinite; }
+@keyframes aboutGlowFloat1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-30px,20px) scale(1.12); } }
+@keyframes aboutGlowFloat2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(25px,-25px) scale(1.08); } }
+
+.about-particle {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+  background: var(--accent); opacity: 0.3;
+  animation: aboutParticleFloat 8s ease-in-out infinite;
+}
+@keyframes aboutParticleFloat {
+  0%, 100% { transform: translateY(0) translateX(0); opacity: 0.15; }
+  50% { transform: translateY(-18px) translateX(6px); opacity: 0.45; }
+}
+
+.about-header { position: relative; }
+.about-header .section-title {
+  background: linear-gradient(120deg, var(--text-primary) 30%, var(--accent) 65%, var(--gold) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  background-size: 200% auto;
+  animation: aboutTitleGradient 6s ease-in-out infinite;
+}
+@keyframes aboutTitleGradient {
+  0%, 100% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+}
+
+.about-card {
+  position: relative;
+  background: linear-gradient(180deg, var(--glass-bg-hover) 0%, var(--bg-card) 60%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  overflow: hidden;
+  cursor: default;
+}
+.about-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 0%), var(--accent-dim), transparent 60%);
+  opacity: 0; transition: opacity 0.4s;
+  pointer-events: none;
+}
+.about-card:hover::before { opacity: 1; }
+.about-card:hover {
+  border-color: var(--accent);
+}
+
+.about-card-icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin-bottom: 16px;
+  border-radius: var(--radius-md);
+  background: var(--accent-dim); color: var(--accent);
+  transition: transform 0.4s var(--ease-spring), background 0.3s, color 0.3s;
+}
+.about-card:hover .about-card-icon {
+  transform: rotate(-8deg) scale(1.1);
+  background: var(--accent); color: white;
+}
+.about-card:nth-child(2) .about-card-icon { background: var(--gold-dim); color: var(--gold); }
+.about-card:nth-child(2):hover .about-card-icon { background: var(--gold); color: #1a1a1a; }
+.about-card:nth-child(3) .about-card-icon { background: rgba(57,217,138,0.12); color: var(--success); }
+.about-card:nth-child(3):hover .about-card-icon { background: var(--success); color: #05130c; }
+.about-card:nth-child(4) .about-card-icon { background: rgba(255,94,94,0.12); color: var(--danger); }
+.about-card:nth-child(4):hover .about-card-icon { background: var(--danger); color: white; }
+
+.about-card-text p { margin-bottom: 10px; }
+.about-card-text p:last-child { margin-bottom: 0; }
+
+.about-card-title { display: flex; align-items: center; gap: 8px; }
+.about-card-title .title-underline {
+  display: block; height: 2px; width: 28px; margin-top: 6px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  transition: width 0.4s var(--ease-out-expo);
+}
+.about-card:hover .title-underline { width: 60px; }
+
+/* === MICRO-INTERACTIONS: RIPPLE === */
+.ripple {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: rgba(255,255,255,0.35); transform: scale(0);
+  animation: rippleAnim 0.6s var(--ease-out-expo);
+}
+[data-theme="light"] .ripple { background: rgba(0,0,0,0.15); }
+@keyframes rippleAnim { to { transform: scale(2.6); opacity: 0; } }
+.btn-generate, .btn-vote, .btn-secondary, .nav-tab, .theme-toggle { position: relative; overflow: hidden; }
+
+/* === CONFETTI (voting celebration) === */
+.confetti-piece {
+  position: fixed; top: 0; left: 0; width: 8px; height: 8px;
+  pointer-events: none; z-index: 5000; border-radius: 2px;
+  animation: confettiFall linear forwards;
+}
+@keyframes confettiFall {
+  to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+}
+
+/* === TILT-READY CARDS === */
+.contender-card, .method-card, .rank-card, .about-card { will-change: transform; }
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* === CUSTOM CURSOR (desktop / fine-pointer only, decorative) === */
+@media (pointer: fine) {
+  body, a, button, textarea, input, .btn-generate, .btn-vote, .btn-secondary,
+  .nav-tab, .theme-toggle, .contender-card, .about-card, .method-card, .rank-card {
+    cursor: none;
+  }
+}
+.cursor-dot, .cursor-ring { opacity: 0; }
+.cursor-dot {
+  position: fixed; top: 0; left: 0; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); pointer-events: none; z-index: 10000;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.25s, background 0.3s, width 0.2s, height 0.2s;
+}
+.cursor-ring {
+  position: fixed; top: 0; left: 0; width: 32px; height: 32px; border-radius: 50%;
+  border: 1.5px solid var(--accent); pointer-events: none; z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.25s, width 0.3s var(--ease-spring), height 0.3s var(--ease-spring),
+              border-color 0.3s, background 0.3s;
+}
+.cursor-ring.cursor-hover { width: 54px; height: 54px; border-color: var(--gold); background: var(--gold-dim); }
+.cursor-ring.cursor-click { width: 22px; height: 22px; }
+.cursor-dot.cursor-visible, .cursor-ring.cursor-visible { opacity: 1; }
+
+/* === HERO — EXTRA DECORATION === */
+.hero { overflow: hidden; }
+.hero-piece-parallax { pointer-events: none; z-index: 0; transition: transform 0.2s var(--ease-smooth); }
+.hero-piece {
+  display: inline-block;
+  color: var(--text-tertiary); opacity: 0.12; font-size: 42px;
+  animation: heroPieceFloat 10s ease-in-out infinite;
+  user-select: none;
+}
+[data-theme="light"] .hero-piece { opacity: 0.1; }
+@keyframes heroPieceFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-22px) rotate(8deg); }
+}
+.hero-content { position: relative; z-index: 1; }
+.hero-parallax { transition: transform 0.2s var(--ease-smooth); }
+
+.hero-badge { position: relative; }
+.hero-badge::after {
+  content: ''; position: absolute; inset: -1px; border-radius: var(--radius-pill);
+  padding: 1px; background: linear-gradient(120deg, var(--accent), transparent, var(--gold));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0.5; animation: aboutTitleGradient 5s ease-in-out infinite;
+}
+
+.stat { transition: transform 0.3s var(--ease-spring); border-radius: var(--radius-md); padding: 4px 10px; }
+.stat:hover { transform: translateY(-3px); }
+.stat:hover .stat-number {
+  background: linear-gradient(120deg, var(--accent), var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.hero-input-wrap { position: relative; }
+.hero-input-wrap::before {
+  content: ''; position: absolute; inset: -2px; border-radius: calc(var(--radius-lg) + 2px);
+  background: linear-gradient(120deg, var(--accent), var(--gold), var(--success));
+  opacity: 0; filter: blur(14px); z-index: -1; transition: opacity 0.4s;
+}
+.hero-input-wrap:focus-within::before { opacity: 0.35; }
+
+/* === METHODOLOGY — STEP FLOW DECORATION === */
+.methodology-grid { position: relative; counter-reset: none; }
+.method-card { position: relative; overflow: hidden; }
+.method-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease-out-expo);
+}
+.method-card:hover::before { transform: scaleX(1); }
+
+.method-icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; margin-bottom: 14px; border-radius: var(--radius-md);
+  background: var(--accent-dim); color: var(--accent);
+  transition: transform 0.4s var(--ease-spring), background 0.3s, color 0.3s;
+}
+.method-card:hover .method-icon { transform: scale(1.12) rotate(-6deg); background: var(--accent); color: #fff; }
+
+.method-formula { position: relative; transition: box-shadow 0.3s, border-color 0.3s; }
+.method-card:hover .method-formula { border-color: var(--gold); box-shadow: 0 0 24px rgba(245,196,81,0.12); }
+
+.method-step-connector {
+  position: absolute; z-index: -1; border-left: 1.5px dashed var(--border);
+}
+
 /* === RESPONSIVE === */
 @media (max-width: 900px) {
-  .compare-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
+  .compare-grid { grid-template-columns: 1fr; gap: 16px; }
   .vs-divider { order: 0; }
   .vs-text { width: 40px; height: 40px; font-size: 11px; }
   .about-content { grid-template-columns: 1fr; }
@@ -777,9 +981,7 @@ a { text-decoration: none; color: inherit; }
   .btn-generate { width: 100%; justify-content: center; }
   .hero-stats { gap: 20px; margin-top: 48px; }
   .stat-number { font-size: 22px; }
-  .compare-section, .leaderboard-section, .methodology-section, .about-section {
-    padding: 100px 16px 60px;
-  }
+  .compare-section, .leaderboard-section, .methodology-section, .about-section { padding: 100px 16px 60px; }
   .rank-card { grid-template-columns: 44px 1fr auto; padding: 12px 16px; gap: 12px; }
   .rank-badge { width: 36px; height: 36px; font-size: 14px; }
   .rank-elo { font-size: 20px; }
@@ -788,8 +990,53 @@ a { text-decoration: none; color: inherit; }
   .btn-secondary { justify-content: center; }
 }
 </style>
+<style>
+/* =========================================================
+   GENERATION LOADING UX — additive styles only.
+   Reuses existing tokens (--accent, --gold, --danger, --border,
+   --radius-pill, --ease-spring, etc.) already defined above.
+   Nothing in the original stylesheet is modified.
+   ========================================================= */
+.eden-spinner {
+  width: 40px; height: 40px; margin: 0 auto 20px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-right-color: var(--gold);
+  animation: edenSpin 0.85s linear infinite;
+}
+@keyframes edenSpin { to { transform: rotate(360deg); } }
+
+.eden-error-icon {
+  display: none; width: 40px; height: 40px; margin: 0 auto 16px;
+  color: var(--danger);
+  align-items: center; justify-content: center;
+}
+.loading-overlay.eden-error .eden-spinner { display: none; }
+.loading-overlay.eden-error .eden-error-icon { display: flex; }
+.loading-overlay.eden-error .loading-bar { opacity: 0.4; }
+.loading-overlay.eden-error .loading-text { color: var(--danger); font-weight: 600; }
+
+.eden-retry-btn {
+  display: none; margin: 20px auto 0; padding: 10px 22px;
+  background: var(--glass-bg); border: 1px solid var(--border);
+  border-radius: var(--radius-pill); color: var(--text-primary);
+  font-size: 13px; font-weight: 600;
+  transition: transform 0.2s var(--ease-spring), background 0.2s, border-color 0.2s;
+}
+.eden-retry-btn:hover { background: var(--glass-bg-hover); border-color: var(--border-hover); transform: scale(1.03); }
+.eden-retry-btn:active { transform: scale(0.97); }
+.loading-overlay.eden-error .eden-retry-btn { display: inline-flex; align-items: center; justify-content: center; }
+
+.btn-generate:disabled,
+.btn-secondary:disabled { opacity: 0.55; pointer-events: none; }
+</style>
 </head>
 <body>
+<!-- Decorative custom cursor (desktop only, purely visual) -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
 <!-- Chess grid background -->
 <div class="chess-grid" id="chessGrid"></div>
 
@@ -807,7 +1054,7 @@ a { text-decoration: none; color: inherit; }
         <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
         <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
       </svg>
-      <span>OlympiAI</span>
+      <span>Eden</span>
     </a>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-page="hero" id="tabHero">Home</button>
@@ -830,7 +1077,11 @@ a { text-decoration: none; color: inherit; }
 <!-- Hero Page -->
 <main class="page active" id="pageHero">
   <section class="hero" id="heroSection">
-<video class="hero-bg-video" autoplay muted loop playsinline src="./assets/dragon.mp4"></video>     
+    <div class="hero-piece-parallax" style="position:absolute; top:14%; left:8%;"><span class="hero-piece" style="animation-delay:0s;">♔</span></div>
+    <div class="hero-piece-parallax" style="position:absolute; top:22%; right:10%;"><span class="hero-piece" style="animation-delay:1.5s; font-size:34px;">♛</span></div>
+    <div class="hero-piece-parallax" style="position:absolute; bottom:18%; left:14%;"><span class="hero-piece" style="animation-delay:3s; font-size:30px;">♞</span></div>
+    <div class="hero-piece-parallax" style="position:absolute; bottom:12%; right:16%;"><span class="hero-piece" style="animation-delay:4.5s;">♜</span></div>
+    <div class="hero-content" id="heroContentParallax">
       <h1 class="hero-title" id="heroTitle">The Arena for<br>AI Video Models</h1>
       <p class="hero-subtitle" id="heroSubtitle">Blind comparisons. Fair rankings. Powered by Elo.</p>
       <div class="hero-input-wrap" id="heroInputWrap">
@@ -860,7 +1111,7 @@ a { text-decoration: none; color: inherit; }
     </div>
     <div class="compare-prompt-display" id="comparePromptDisplay">
       <span class="prompt-label">Prompt</span>
-      <span class="prompt-text" id="currentPrompt">A golden retriever running through a field of sunflowers at sunset, cinematic slow motion</span>
+      <span class="prompt-text" id="currentPrompt">waiting for your prompt.</span>
     </div>
     <div class="compare-grid" id="compareGrid">
       <div class="contender-card" id="contenderA" data-contender="A">
@@ -875,9 +1126,9 @@ a { text-decoration: none; color: inherit; }
             </div>
             <div class="video-shimmer"></div>
           </div>
-          <video id="videoA" muted loop playsinline></video>
+          <video id="videoA" muted loop playsinline autoplay></video>
         </div>
-        <button class="btn-vote" id="voteA" data-vote="A">
+        <button class="btn-vote" id="voteA" data-vote="A" disabled>
           <span class="vote-icon">♔</span>
           <span class="vote-text">Vote for A</span>
         </button>
@@ -897,9 +1148,9 @@ a { text-decoration: none; color: inherit; }
             </div>
             <div class="video-shimmer"></div>
           </div>
-          <video id="videoB" muted loop playsinline></video>
+          <video id="videoB" muted loop playsinline autoplay></video>
         </div>
-        <button class="btn-vote" id="voteB" data-vote="B">
+        <button class="btn-vote" id="voteB" data-vote="B" disabled>
           <span class="vote-icon">♔</span>
           <span class="vote-text">Vote for B</span>
         </button>
@@ -915,15 +1166,12 @@ a { text-decoration: none; color: inherit; }
         </div>
       </div>
     </div>
-    <div class="compare-actions" id="compareActions">
+    <div class="compare-actions" id="compareActions" style="display:none">
       <button class="btn-secondary" id="btnNewBattle">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
         New Battle
       </button>
-      <button class="btn-secondary" id="btnSkip">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
-        Skip
-      </button>
+      
     </div>
   </section>
 </main>
@@ -935,9 +1183,7 @@ a { text-decoration: none; color: inherit; }
       <h2 class="section-title" id="leaderboardTitle">Rankings</h2>
       <p class="section-subtitle" id="leaderboardSubtitle">Live Elo ratings. Updated after every battle.</p>
     </div>
-    <div class="leaderboard-list" id="leaderboardList">
-      <!-- Filled by JS -->
-    </div>
+    <div class="leaderboard-list" id="leaderboardList"></div>
   </section>
 </main>
 
@@ -950,16 +1196,19 @@ a { text-decoration: none; color: inherit; }
     </div>
     <div class="methodology-grid" id="methodologyGrid">
       <div class="method-card" id="methodCard1">
+        <div class="method-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
         <div class="method-number">01</div>
         <h3 class="method-title">Blind Comparison</h3>
         <p class="method-desc">Two AI models generate videos from the same prompt. Viewers see both videos without knowing which model produced which — ensuring pure quality judgment.</p>
       </div>
       <div class="method-card" id="methodCard2">
+        <div class="method-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7L12 12L22 7L12 2Z"/><path d="M2 17L12 22L22 17"/><path d="M2 12L12 17L22 12"/></svg></div>
         <div class="method-number">02</div>
         <h3 class="method-title">Elo Rating System</h3>
         <p class="method-desc">Originally designed for chess, the Elo system calculates relative skill levels. Winners gain points, losers lose points. The magnitude depends on the expected outcome.</p>
       </div>
       <div class="method-card" id="methodCard3">
+        <div class="method-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.1-2.8-2.8L7 14"/></svg></div>
         <div class="method-number">03</div>
         <h3 class="method-title">Expected Score</h3>
         <div class="method-formula" id="methodFormula">
@@ -968,6 +1217,7 @@ a { text-decoration: none; color: inherit; }
         <p class="method-desc">The expected score predicts how likely a model is to win based on current ratings. Upsetting a higher-rated model yields more points.</p>
       </div>
       <div class="method-card" id="methodCard4">
+        <div class="method-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></div>
         <div class="method-number">04</div>
         <h3 class="method-title">Rating Update</h3>
         <div class="method-formula" id="methodFormula2">
@@ -976,11 +1226,13 @@ a { text-decoration: none; color: inherit; }
         <p class="method-desc">After each battle, ratings update using the K-factor (set to 32). The actual result is compared against expectations to produce the new rating.</p>
       </div>
       <div class="method-card" id="methodCard5">
+        <div class="method-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 6"/><polyline points="14 6 21 6 21 13"/></svg></div>
         <div class="method-number">05</div>
         <h3 class="method-title">Convergence</h3>
         <p class="method-desc">Over hundreds of battles, ratings stabilize to reflect true model strength. The more battles a model participates in, the more reliable its rating becomes.</p>
       </div>
       <div class="method-card" id="methodCard6">
+        <div class="method-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
         <div class="method-number">06</div>
         <h3 class="method-title">Fairness Guarantees</h3>
         <p class="method-desc">Models are randomly paired. Prompt diversity prevents specialization. Blind voting eliminates brand bias. The system is mathematically self-correcting.</p>
@@ -988,29 +1240,54 @@ a { text-decoration: none; color: inherit; }
     </div>
   </section>
 </main>
-
 <!-- About Page -->
 <main class="page" id="pageAbout">
   <section class="about-section" id="aboutSection">
+    <div class="about-glow about-glow-1"></div>
+    <div class="about-glow about-glow-2"></div>
     <div class="about-header">
-      <h2 class="section-title" id="aboutTitle">About OlympiAI</h2>
+      <h2 class="section-title" id="aboutTitle">About Eden AI</h2>
       <p class="section-subtitle" id="aboutSubtitle">Building the definitive benchmark for AI video generation.</p>
     </div>
     <div class="about-content" id="aboutContent">
       <div class="about-card" id="aboutCard1">
-        <h3 class="about-card-title">The Mission</h3>
-        <p class="about-card-text">AI video generation is evolving rapidly. But how do we know which model is truly the best? Benchmarks are often biased, cherry-picked, or easily gamed. OlympiAI provides an objective, crowd-sourced arena where models compete head-to-head under identical conditions.</p>
+        <div class="about-card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        </div>
+        <h3 class="about-card-title">The Mission<span class="title-underline"></span></h3>
+        <p class="about-card-text">AI video generation is evolving at an incredible pace. But one question remains: which model is actually the best?
+
+Most benchmarks today are unreliable  they can be biased, selectively curated, or even easily gamed.
+
+Eden solves this by introducing a crowd-powered evaluation arena, where AI models compete head-to-head under identical conditions , real comparisons.</p>
       </div>
       <div class="about-card" id="aboutCard2">
-        <h3 class="about-card-title">Why Elo?</h3>
-        <p class="about-card-text">The Elo rating system has been the gold standard for competitive ranking since the 1960s. It powers chess, esports, and matchmaking systems worldwide. By adapting it for AI video, we get a provably fair, self-correcting ranking that improves with every battle.</p>
+        <div class="about-card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7L12 12L22 7L12 2Z"/><path d="M2 17L12 22L22 17"/><path d="M2 12L12 17L22 12"/></svg>
+        </div>
+        <h3 class="about-card-title">Why Elo?<span class="title-underline"></span></h3>
+        <p class="about-card-text">The Elo rating system has been the standard for competitive ranking since the 1960s. It powers systems like chess, esports, and matchmaking platforms around the world.
+
+By adapting Elo to AI video generation, we get a system that is:
+
+fair
+dynamic
+self-correcting over time
+
+Every vote improves the ranking, making the system smarter with each battle</p>
       </div>
       <div class="about-card" id="aboutCard3">
-        <h3 class="about-card-title">Open & Transparent</h3>
+        <div class="about-card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3 class="about-card-title">Open &amp; Transparent<span class="title-underline"></span></h3>
         <p class="about-card-text">All battle results are public. Ratings are updated in real-time. The methodology is open-source. We believe the best way to evaluate AI is through transparency and community participation.</p>
       </div>
       <div class="about-card" id="aboutCard4">
-        <h3 class="about-card-title">Get Involved</h3>
+        <div class="about-card-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </div>
+        <h3 class="about-card-title">Get Involved<span class="title-underline"></span></h3>
         <p class="about-card-text">Every vote matters. Whether you're a researcher, developer, or AI enthusiast, your judgment shapes the rankings. Join the arena, cast your votes, and help determine which AI video model reigns supreme.</p>
       </div>
     </div>
@@ -1020,8 +1297,11 @@ a { text-decoration: none; color: inherit; }
 <!-- Loading overlay -->
 <div class="loading-overlay" id="loadingOverlay" style="display:none">
   <div class="loading-content">
+    <div class="eden-spinner" id="edenSpinner"></div>
+    <svg class="eden-error-icon" id="edenErrorIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
     <div class="loading-bar"><div class="loading-progress" id="loadingProgress"></div></div>
     <p class="loading-text" id="loadingText">Generating...</p>
+    <button class="eden-retry-btn" id="edenRetryBtn" type="button">Try Again</button>
   </div>
 </div>
 
@@ -1030,38 +1310,17 @@ a { text-decoration: none; color: inherit; }
 
 // ========== APP STATE & DATA ==========
 const state = {
-  currentPage: 'hero',
-  battles: 2847,
-  votes: 14203,
-  kFactor: 32,
+  currentPage: "hero",
+  battles: 0,
+  votes: 0,
   currentBattle: null,
-  hasVoted: false,
-  previousRanks: null
+  hasVoted: false
 };
+// NOTE: this is now just fallback/decorative data for the hero stat counters
 
-const models = [
-  { id: 'sora2', name: 'Sora 2', provider: 'OpenAI', elo: 1520, wins: 342, losses: 158, change: 0 },
-  { id: 'veo3', name: 'Veo 3', provider: 'Google', elo: 1485, wins: 310, losses: 190, change: 0 },
-  { id: 'kling3', name: 'Kling V3', provider: 'Kuaishou', elo: 1462, wins: 298, losses: 202, change: 0 },
-  { id: 'runway4', name: 'Gen-4', provider: 'Runway', elo: 1438, wins: 275, losses: 225, change: 0 },
-  { id: 'pika2', name: 'Pika 2.0', provider: 'Pika Labs', elo: 1410, wins: 255, losses: 245, change: 0 },
-  { id: 'minimax', name: 'MiniMax', provider: 'MiniMax', elo: 1385, wins: 230, losses: 270, change: 0 },
-  { id: 'luma2', name: 'Dream Machine 2', provider: 'Luma AI', elo: 1360, wins: 215, losses: 285, change: 0 },
-  { id: 'wan26', name: 'Wan 2.6', provider: 'Alibaba', elo: 1330, wins: 195, losses: 305, change: 0 }
-];
+// leaderboard anymore — those all come from the real backend.
+const modelCountForStats = 7;
 
-const prompts = [
-  'A golden retriever running through a field of sunflowers at sunset, cinematic slow motion',
-  'A timelapse of a flower blooming in a misty forest, macro lens, soft natural light',
-  'Ocean waves crashing against black volcanic rocks, aerial drone shot, golden hour',
-  'A dancer performing a pirouette in an empty marble hall, single spotlight, dramatic shadows',
-  'Rain falling on a neon-lit Tokyo street at night, reflections on wet pavement',
-  'A hot air balloon drifting over misty mountain valleys at dawn, epic wide shot',
-  'Close-up of a hummingbird feeding from a red flower, super slow motion, vivid colors',
-  'A chef tossing pasta in a flaming pan, kitchen ambiance, warm tones, shallow depth of field'
-];
-
-// Placeholder colored gradients for simulated video
 const videoColors = [
   'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
   'linear-gradient(135deg, #2d1b69 0%, #11998e 100%)',
@@ -1071,20 +1330,68 @@ const videoColors = [
   'linear-gradient(135deg, #141e30 0%, #243b55 100%)'
 ];
 
+// Change this if your backend runs somewhere other than localhost:5000
+const API_BASE = "http://localhost:5000/api/video";
+
+// ========== HELPERS ==========
+function showVideoError(el, message) {
+  if (!el) return;
+  el.innerHTML = `
+    <div class="video-error">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      <span>${message}</span>
+    </div>
+  `;
+}
+
+// ========== LEADERBOARD ==========
+async function renderLeaderboard() {
+  const list = document.getElementById('leaderboardList');
+  if (!list) return;
+  list.innerHTML = '<p style="color:var(--text-tertiary);text-align:center;padding:24px 0;">Loading rankings...</p>';
+
+  try {
+    const res = await fetch(`${API_BASE}/leaderboard`);
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || "Failed to load leaderboard");
+
+    list.innerHTML = '';
+    data.leaderboard.forEach((model, index) => {
+      const rank = index + 1;
+      const card = document.createElement('div');
+      card.className = 'rank-card' + (rank === 1 ? ' rank-1 champion' : rank === 2 ? ' rank-2' : rank === 3 ? ' rank-3' : '');
+      card.innerHTML = `
+        <div class="rank-badge">${rank}</div>
+        <div class="rank-info">
+          <div class="rank-name">${model.name}</div>
+          <div class="rank-meta">
+            <span>${model.provider}</span>
+            <span>${model.wins}W / ${model.losses}L</span>
+          </div>
+        </div>
+        <div class="rank-score">
+          <div class="rank-elo">${Math.round(model.elo_rating)}</div>
+        </div>
+        ${rank === 1 ? '<div class="champion-crown">👑</div>' : ''}
+      `;
+      list.appendChild(card);
+    });
+  } catch (err) {
+    console.error("Leaderboard error:", err);
+    list.innerHTML = '<p style="color:var(--danger);text-align:center;padding:24px 0;">Could not load leaderboard. Is the server running on ' + API_BASE + '?</p>';
+  }
+}
+
 // ========== NAVIGATION ==========
 function navigateTo(page) {
   if (state.currentPage === page) return;
   state.currentPage = page;
 
-  // Update tabs
   document.querySelectorAll('.nav-tab').forEach(tab => {
     tab.classList.toggle('active', tab.dataset.page === page);
   });
 
-  // Update pages
-  document.querySelectorAll('.page').forEach(p => {
-    p.classList.remove('active');
-  });
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
 
   const pageMap = {
     hero: 'pageHero',
@@ -1101,404 +1408,707 @@ function navigateTo(page) {
   }
 
   if (page === 'leaderboard') renderLeaderboard();
-  if (page === 'compare') setupNewBattle();
 }
 
-document.getElementById('navTabs').addEventListener('click', (e) => {
+document.getElementById('navTabs')?.addEventListener('click', (e) => {
   const tab = e.target.closest('.nav-tab');
   if (tab) navigateTo(tab.dataset.page);
 });
 
-document.getElementById('navLogo').addEventListener('click', (e) => {
+document.getElementById('navLogo')?.addEventListener('click', (e) => {
   e.preventDefault();
   navigateTo('hero');
 });
 
-// ========== THEME TOGGLE ==========
+// ========== THEME ==========
 function toggleTheme() {
   const html = document.documentElement;
-  const current = html.getAttribute('data-theme');
-  const next = current === 'dark' ? 'light' : 'dark';
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   html.setAttribute('data-theme', next);
-  localStorage.setItem('olympiai-theme', next);
+  localStorage.setItem('Eden-theme', next);
 }
 
-document.getElementById('themeToggle').addEventListener('click', toggleTheme);
-
-// Restore saved theme
-(function() {
-  const saved = localStorage.getItem('olympiai-theme');
+document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
+(() => {
+  const saved = localStorage.getItem('Eden-theme');
   if (saved) document.documentElement.setAttribute('data-theme', saved);
 })();
 
-// ========== HERO ==========
-// Auto-resize textarea
+// ========== HERO INPUT ==========
 const promptInput = document.getElementById('promptInput');
-promptInput.addEventListener('input', function() {
+
+promptInput?.addEventListener('input', function () {
   this.style.height = 'auto';
   this.style.height = this.scrollHeight + 'px';
 });
 
-// Generate Battle button
-document.getElementById('btnGenerate').addEventListener('click', function() {
-  const prompt = promptInput.value.trim() || prompts[Math.floor(Math.random() * prompts.length)];
-  promptInput.value = '';
-  promptInput.style.height = 'auto';
-  generateBattle(prompt);
-});
+document.getElementById('btnGenerate')?.addEventListener('click', () => {
+const prompt = promptInput?.value.trim();
 
-// Animate stats counter on load
-function animateCounter(el, target, duration) {
-  const start = 0;
-  const startTime = performance.now();
-  function update(now) {
-    const elapsed = now - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const current = Math.round(start + (target - start) * eased);
-    el.textContent = current.toLocaleString();
-    if (progress < 1) requestAnimationFrame(update);
+if (!prompt) {
+    alert("Please enter a prompt.");
+    return;
+}
+  if (promptInput) {
+    promptInput.value = "";
+    promptInput.style.height = "auto";
   }
-  requestAnimationFrame(update);
-}
 
-// Intersection observer for stat animations
-const statsObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      animateCounter(document.getElementById('statBattles'), state.battles, 2000);
-      animateCounter(document.getElementById('statModels'), models.length, 1500);
-      animateCounter(document.getElementById('statVotes'), state.votes, 2500);
-      statsObserver.disconnect();
-    }
-  });
-}, { threshold: 0.5 });
-statsObserver.observe(document.getElementById('heroStats'));
-
-// ========== COMPARE / BATTLE ==========
-function getRandomPrompt() {
-  return prompts[Math.floor(Math.random() * prompts.length)];
-}
-
-function pickTwoModels() {
-  const shuffled = [...models].sort(() => Math.random() - 0.5);
-  return [shuffled[0], shuffled[1]];
-}
-async function generateBattle(prompt) {
-  try {
-    showLoading();
-
-    const response = await fetch("http://localhost:5000/api/video/generate", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ prompt })
-    });
-
-    const data = await response.json();
-
-    console.log(data);
-
-    if (!data.success) {
-      alert(data.error);
-      return;
-    }
-
-    console.log("Battle created!", data);
-
-  } catch (err) {
-    console.error(err);
-    alert("Couldn't connect to backend.");
-  }
-}
-function startBattle(prompt) {
-  navigateTo('compare');
-  showLoading(() => {
-    const [modelA, modelB] = pickTwoModels();
-    state.currentBattle = { modelA, modelB, prompt };
-    state.hasVoted = false;
-
-    // Update UI
-    document.getElementById('currentPrompt').textContent = prompt;
-    document.getElementById('eloA').textContent = modelA.elo;
-    document.getElementById('eloB').textContent = modelB.elo;
-
-    // Simulate video placeholders with different gradient
-    const placeholderA = document.getElementById('videoPlaceholderA');
-    const placeholderB = document.getElementById('videoPlaceholderB');
-    placeholderA.style.background = videoColors[Math.floor(Math.random() * videoColors.length)];
-    placeholderB.style.background = videoColors[Math.floor(Math.random() * videoColors.length)];
-
-    // Reset vote states
-    document.getElementById('voteA').classList.remove('voted');
-    document.getElementById('voteB').classList.remove('voted');
-    document.getElementById('contenderA').classList.remove('winner', 'loser');
-    document.getElementById('contenderB').classList.remove('winner', 'loser');
-    document.getElementById('voteResult').style.display = 'none';
-
-    // Re-trigger card animations
-    const cards = document.querySelectorAll('.contender-card');
-    cards.forEach(card => {
-      card.style.animation = 'none';
-      card.offsetHeight; // force reflow
-      card.style.animation = '';
-    });
-  });
-}
-
-function setupNewBattle() {
-  if (!state.currentBattle) {
-    startBattle(getRandomPrompt());
-  }
-}
-
-// Elo calculation
-function expectedScore(rA, rB) {
-  return 1 / (1 + Math.pow(10, (rB - rA) / 400));
-}
-
-function updateElo(winner, loser) {
-  const eW = expectedScore(winner.elo, loser.elo);
-  const eL = expectedScore(loser.elo, winner.elo);
-  const changeW = Math.round(state.kFactor * (1 - eW));
-  const changeL = Math.round(state.kFactor * (0 - eL));
-
-  winner.elo += changeW;
-  loser.elo += changeL;
-  winner.wins += 1;
-  loser.losses += 1;
-  winner.change = changeW;
-  loser.change = changeL;
-
-  return { changeW, changeL };
-}
-
-// Vote handlers
-document.getElementById('voteA').addEventListener('click', function() {
-  if (state.hasVoted || !state.currentBattle) return;
-  handleVote('A');
+  startBattle(prompt);
 });
 
-document.getElementById('voteB').addEventListener('click', function() {
-  if (state.hasVoted || !state.currentBattle) return;
-  handleVote('B');
-});
-
-function handleVote(choice) {
-  state.hasVoted = true;
-  const battle = state.currentBattle;
-  const winner = choice === 'A' ? battle.modelA : battle.modelB;
-  const loser = choice === 'A' ? battle.modelB : battle.modelA;
-
-  // Update button states
-  document.getElementById('vote' + choice).classList.add('voted');
-
-  // Card animations
-  const winnerCard = document.getElementById('contender' + choice);
-  const loserCard = document.getElementById('contender' + (choice === 'A' ? 'B' : 'A'));
-  winnerCard.classList.add('winner');
-  loserCard.classList.add('loser');
-
-  // Calculate Elo changes
-  const { changeW, changeL } = updateElo(winner, loser);
-
-  // Show result
-  const resultEl = document.getElementById('voteResult');
-  document.getElementById('resultText').textContent = winner.name + ' wins!';
-  document.getElementById('eloUp').textContent = '+' + changeW;
-  document.getElementById('eloDown').textContent = '' + changeL;
-  resultEl.style.display = 'block';
-  resultEl.style.animation = 'none';
-  resultEl.offsetHeight;
-  resultEl.style.animation = '';
-
-  // Animate Elo numbers
-  const eloWinner = document.getElementById('elo' + choice);
-  eloWinner.textContent = winner.elo;
-  eloWinner.classList.add('bump');
-  setTimeout(() => eloWinner.classList.remove('bump'), 500);
-
-  const loserChoice = choice === 'A' ? 'B' : 'A';
-  const eloLoser = document.getElementById('elo' + loserChoice);
-  eloLoser.textContent = loser.elo;
-
-  // Update stats
-  state.battles += 1;
-  state.votes += 1;
-  animateCounter(document.getElementById('statBattles'), state.battles, 800);
-  animateCounter(document.getElementById('statVotes'), state.votes, 800);
-}
-
-// New Battle / Skip buttons
-document.getElementById('btnNewBattle').addEventListener('click', function() {
-  startBattle(getRandomPrompt());
-});
-
-document.getElementById('btnSkip').addEventListener('click', function() {
-  startBattle(getRandomPrompt());
-});
-
-// ========== LEADERBOARD ==========
-function getSortedModels() {
-  return [...models].sort((a, b) => b.elo - a.elo);
-}
-
-function renderLeaderboard() {
-  const list = document.getElementById('leaderboardList');
-  const sorted = getSortedModels();
-
-  // Store previous ranks for change detection
-  if (state.previousRanks) {
-    sorted.forEach((model, i) => {
-      const prevIdx = state.previousRanks.findIndex(m => m.id === model.id);
-      if (prevIdx !== -1) {
-        model.rankChange = prevIdx - i; // positive = moved up
-      } else {
-        model.rankChange = 0;
-      }
-    });
-  }
-  state.previousRanks = sorted.map(m => ({ id: m.id, elo: m.elo }));
-
-  list.innerHTML = '';
-  list.classList.add('stagger-in');
-
-  sorted.forEach((model, index) => {
-    const rank = index + 1;
-    const isChampion = rank === 1;
-    const card = document.createElement('div');
-    card.className = 'rank-card' + (isChampion ? ' champion' : '') + ' rank-' + rank;
-    card.style.animationDelay = (index * 0.06) + 's';
-
-    const badgeContent = rank === 1 ? '♛' : rank;
-    const changeClass = model.change > 0 ? 'up' : model.change < 0 ? 'down' : 'same';
-    const changeText = model.change > 0 ? '↑ +' + model.change : model.change < 0 ? '↓ ' + model.change : '—';
-    const crown = isChampion ? '<span class="champion-crown">♛</span>' : '';
-
-    card.innerHTML = `
-      ${crown}
-      <div class="rank-badge">${badgeContent}</div>
-      <div class="rank-info">
-        <div class="rank-name">${model.name}</div>
-        <div class="rank-meta">
-          <span>${model.provider}</span>
-          <span>${model.wins}W / ${model.losses}L</span>
-        </div>
-      </div>
-      <div class="rank-score">
-        <div class="rank-elo">${model.elo}</div>
-        <div class="rank-change ${changeClass}">${model.change !== 0 ? changeText : ''}</div>
-      </div>
-    `;
-
-    list.appendChild(card);
-  });
-
-  // Reset stagger animation class after done
-  setTimeout(() => list.classList.remove('stagger-in'), 1000);
-}
-
-// ========== LOADING ==========
-const loadingMessages = ['Selecting opponents...', 'Preparing battle...', 'Generating videos...', 'Almost ready...'];
-
-function showLoading(callback) {
-  const overlay = document.getElementById('loadingOverlay');
-  const progress = document.getElementById('loadingProgress');
-  const text = document.getElementById('loadingText');
-
-  overlay.style.display = 'flex';
-  progress.style.width = '0%';
-
-  let msgIndex = 0;
-  const msgInterval = setInterval(() => {
-    msgIndex = (msgIndex + 1) % loadingMessages.length;
-    text.classList.add('fade');
-    setTimeout(() => {
-      text.textContent = loadingMessages[msgIndex];
-      text.classList.remove('fade');
-    }, 200);
-  }, 700);
-
-  // Animate progress bar
-  let pWidth = 0;
-  const progressInterval = setInterval(() => {
-    pWidth += Math.random() * 15 + 5;
-    if (pWidth > 90) pWidth = 90;
-    progress.style.width = pWidth + '%';
-  }, 200);
-
-  setTimeout(() => {
-    clearInterval(msgInterval);
-    clearInterval(progressInterval);
-    progress.style.width = '100%';
-    setTimeout(() => {
-      overlay.style.display = 'none';
-      text.textContent = loadingMessages[0];
-      progress.style.width = '0%';
-      if (callback) callback();
-    }, 300);
-  }, 1800);
-}
-
-// ========== MICRO INTERACTIONS & ANIMATIONS ==========
-
-// Parallax for gradient orbs
-let ticking = false;
-window.addEventListener('mousemove', (e) => {
-  if (ticking) return;
-  ticking = true;
-  requestAnimationFrame(() => {
-    const x = (e.clientX / window.innerWidth - 0.5) * 20;
-    const y = (e.clientY / window.innerHeight - 0.5) * 20;
-    document.querySelector('.orb-1').style.transform = `translate(${x * 0.5}px, ${y * 0.5}px)`;
-    document.querySelector('.orb-2').style.transform = `translate(${-x * 0.3}px, ${-y * 0.3}px)`;
-    ticking = false;
-  });
-});
-
-// Button press effect
-document.querySelectorAll('button').forEach(btn => {
-  btn.addEventListener('mousedown', () => {
-    btn.style.transform = 'scale(0.96)';
-  });
-  btn.addEventListener('mouseup', () => {
-    btn.style.transform = '';
-  });
-  btn.addEventListener('mouseleave', () => {
-    btn.style.transform = '';
-  });
-});
-
-// Keyboard shortcut: Enter to generate from hero
-promptInput.addEventListener('keydown', (e) => {
+promptInput?.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault();
-    document.getElementById('btnGenerate').click();
+    document.getElementById('btnGenerate')?.click();
   }
 });
 
-// Smooth number animation for Elo changes
-function animateValue(el, start, end, duration) {
-  const range = end - start;
+// ========== COUNTERS ==========
+function animateCounter(el, target, duration) {
   const startTime = performance.now();
   function step(now) {
-    const elapsed = now - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 4);
-    el.textContent = Math.round(start + range * eased);
-    if (progress < 1) requestAnimationFrame(step);
+    const t = Math.min((now - startTime) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(eased * target).toLocaleString();
+    if (t < 1) requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
 }
 
-// ========== INIT ==========
-document.addEventListener('DOMContentLoaded', () => {
-  // Set initial page
-  navigateTo('hero');
-  // Pre-render leaderboard data
-  renderLeaderboard();
+const statsObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const statBattles = document.getElementById('statBattles');
+    const statModels = document.getElementById('statModels');
+    const statVotes = document.getElementById('statVotes');
+    if (statBattles) animateCounter(statBattles, state.battles, 2000);
+    if (statModels) animateCounter(statModels, modelCountForStats, 1500);
+    if (statVotes) animateCounter(statVotes, state.votes, 2500);
+    statsObserver.disconnect();
+  });
+}, { threshold: 0.5 });
+const heroStatsEl = document.getElementById('heroStats');
+if (heroStatsEl) statsObserver.observe(heroStatsEl);
+
+// ========== BATTLE ==========
+
+
+async function startBattle(prompt) {
+  navigateTo('compare');
+
+  state.currentBattle = null;
+  state.hasVoted = false;
+const actions = document.getElementById("compareActions");
+if (actions) actions.style.display = "none";
+  // Safely grab elements
+  const currentPromptEl = document.getElementById('currentPrompt');
+  const eloAEl = document.getElementById('eloA');
+  const eloBEl = document.getElementById('eloB');
+  const placeholderAEl = document.getElementById('videoPlaceholderA');
+  const placeholderBEl = document.getElementById('videoPlaceholderB');
+  const voteAEl = document.getElementById('voteA');
+  const voteBEl = document.getElementById('voteB');
+  const contenderAEl = document.getElementById('contenderA');
+  const contenderBEl = document.getElementById('contenderB');
+  const voteResultEl = document.getElementById('voteResult');
+  const videoAEl = document.getElementById('videoA');
+  const videoBEl = document.getElementById('videoB');
+
+  if (currentPromptEl) currentPromptEl.textContent = prompt;
+  if (eloAEl) eloAEl.textContent = '—';
+  if (eloBEl) eloBEl.textContent = '—';
+
+  if (placeholderAEl) placeholderAEl.style.background = videoColors[Math.floor(Math.random() * videoColors.length)];
+  if (placeholderBEl) placeholderBEl.style.background = videoColors[Math.floor(Math.random() * videoColors.length)];
+
+  if (voteAEl) voteAEl.classList.remove('voted');
+  if (voteBEl) voteBEl.classList.remove('voted');
+  if (contenderAEl) contenderAEl.classList.remove('winner', 'loser');
+  if (contenderBEl) contenderBEl.classList.remove('winner', 'loser');
+  if (voteResultEl) voteResultEl.style.display = 'none';
+
+  // Reset placeholders, hide videos
+  if (videoAEl) { videoAEl.removeAttribute('src'); videoAEl.style.display = 'none'; }
+  if (videoBEl) { videoBEl.removeAttribute('src'); videoBEl.style.display = 'none'; }
+  if (placeholderAEl) { placeholderAEl.style.display = 'flex'; placeholderAEl.innerHTML = '<div class="video-play-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div><div class="video-shimmer"></div>'; }
+  if (placeholderBEl) { placeholderBEl.style.display = 'flex'; placeholderBEl.innerHTML = '<div class="video-play-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div><div class="video-shimmer"></div>'; }
+
+  // Disable voting while loading
+  if (voteAEl) voteAEl.disabled = true;
+  if (voteBEl) voteBEl.disabled = true;
+
+  try {
+    const res = await fetch(`${API_BASE}/generate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await res.json();
+
+    if (
+      data.success &&
+      typeof data.video_a_url === "string" &&
+      typeof data.video_b_url === "string"
+    ) {
+      // This is the real battle returned by the server — store it so
+      // handleVote() can send the correct battle_id back for scoring.
+      state.currentBattle = {
+        battle_id: data.battle_id,
+        model_a_name: data.model_a_name,
+        model_b_name: data.model_b_name,
+        elo_a: data.elo_a,
+        elo_b: data.elo_b
+      };
+if (eloAEl) eloAEl.textContent = Math.round(Number(data.elo_a || 0));
+if (eloBEl) eloBEl.textContent = Math.round(Number(data.elo_b || 0));
+      if (videoAEl) {
+        videoAEl.src = data.video_a_url;
+        videoAEl.style.display = "block";
+        videoAEl.load();
+        await new Promise(resolve => { videoAEl.onloadeddata = resolve; });
+        await videoAEl.play().catch(() => {});
+      }
+      if (videoBEl) {
+        videoBEl.src = data.video_b_url;
+        videoBEl.style.display = "block";
+        videoBEl.load();
+        await new Promise(resolve => { videoBEl.onloadeddata = resolve; });
+        await videoBEl.play().catch(() => {});
+      }
+
+      // Hide placeholders only after videos are confirmed ready
+      if (placeholderAEl) placeholderAEl.style.display = 'none';
+      if (placeholderBEl) placeholderBEl.style.display = 'none';
+
+      // Only enable voting if videos actually loaded
+      if (voteAEl) voteAEl.disabled = false;
+      if (voteBEl) voteBEl.disabled = false;
+
+    } else {
+      console.error("Generation failed:", data.error);
+      showVideoError(placeholderAEl, "Unable to generate videos.<br>Please try again.");
+      showVideoError(placeholderBEl, "Unable to generate videos.<br>Please try again.");
+    }
+
+  } catch (err) {
+    console.error("Backend not reachable:", err);
+    showVideoError(placeholderAEl, "Cannot connect to server.<br>Please try again.");
+    showVideoError(placeholderBEl, "Cannot connect to server.<br>Please try again.");
+  }
+}
+
+function setupNewBattle() {
+ startBattle(document.getElementById("currentPrompt")?.textContent || "");
+}
+
+// ========== VOTING ==========
+// Elo is now calculated server-side in POST /api/video/vote — the client
+// no longer computes or mutates ratings itself, and every vote is persisted.
+document.getElementById('voteA')?.addEventListener('click', () => handleVote('A'));
+document.getElementById('voteB')?.addEventListener('click', () => handleVote('B'));
+
+async function handleVote(choice) {
+  if (!state.currentBattle || state.hasVoted) return;
+  state.hasVoted = true;
+
+  const battle = state.currentBattle;
+  const winnerLetter = choice.toLowerCase(); // 'a' or 'b', matches backend contract
+
+  const voteAEl = document.getElementById('voteA');
+  const voteBEl = document.getElementById('voteB');
+  if (voteAEl) voteAEl.disabled = true;
+  if (voteBEl) voteBEl.disabled = true;
+
+  try {
+    const res = await fetch(`${API_BASE}/vote`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ battle_id: battle.battle_id, winner: winnerLetter })
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || "Vote failed");
+
+    const voteBtn = document.getElementById('vote' + choice);
+    if (voteBtn) voteBtn.classList.add('voted');
+
+    const winnerCard = document.getElementById('contender' + choice);
+    if (winnerCard) winnerCard.classList.add('winner');
+
+    const loserSide = choice === 'A' ? 'B' : 'A';
+    const loserCard = document.getElementById('contender' + loserSide);
+    if (loserCard) loserCard.classList.add('loser');
+
+    const winnerName = choice === 'A' ? battle.model_a_name : battle.model_b_name;
+    const beforeWinnerElo = choice === 'A' ? battle.elo_a : battle.elo_b;
+    const beforeLoserElo = choice === 'A' ? battle.elo_b : battle.elo_a;
+    const changeW = Math.round(data.newWinnerElo - beforeWinnerElo);
+    const changeL = Math.round(data.newLoserElo - beforeLoserElo);
+
+    const resultText = document.getElementById('resultText');
+    if (resultText) resultText.textContent = `${winnerName} wins!`;
+
+    const eloUp = document.getElementById('eloUp');
+    if (eloUp) eloUp.textContent = `+${changeW}`;
+
+    const eloDown = document.getElementById('eloDown');
+    if (eloDown) eloDown.textContent = `${changeL}`;
+
+    const voteResultEl = document.getElementById('voteResult');
+    if (voteResultEl) voteResultEl.style.display = 'block';
+const actions = document.getElementById("compareActions");
+if (actions && state.hasVoted) {
+  actions.style.display = "flex";
+}   
+ const eloAEl = document.getElementById('eloA');
+    const eloBEl = document.getElementById('eloB');
+    if (eloAEl) eloAEl.textContent = Math.round(Number(choice === 'A' ? data.newWinnerElo : data.newLoserElo) || 0);
+if (eloBEl) eloBEl.textContent = Math.round(Number(choice === 'B' ? data.newWinnerElo : data.newLoserElo) || 0);
+  } catch (err) {
+    console.error("Vote failed:", err);
+    state.hasVoted = false;
+    if (voteAEl) voteAEl.disabled = false;
+    if (voteBEl) voteBEl.disabled = false;
+  }
+}
+
+// ========== ACTIONS ==========
+document.getElementById('btnNewBattle')?.addEventListener('click', () => {
+const prompt = document.getElementById("currentPrompt")?.textContent?.trim();
+if (prompt) startBattle(prompt);});
+
+/* =========================================================
+  
+   ========================================================= */
+(function () {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- 1. Turn About card paragraphs (with blank-line breaks) into
+  //         separate <p> tags for a nicer, scannable layout. ----
+  document.querySelectorAll('.about-card-text').forEach(el => {
+    const raw = el.textContent;
+    const chunks = raw.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+    if (chunks.length > 1) {
+      el.innerHTML = chunks.map(c => `<p>${c}</p>`).join('');
+    }
+  });
+
+  // ---- 2. Scroll-triggered reveal for cards across the app ----
+  const revealTargets = document.querySelectorAll(
+    '.about-card, .method-card, .rank-card, .contender-card'
+  );
+  revealTargets.forEach(el => el.classList.add('reveal-up'));
+
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealTargets.forEach(el => revealObserver.observe(el));
+  } else {
+    revealTargets.forEach(el => el.classList.add('is-visible'));
+  }
+
+  // Re-check reveals whenever a page becomes active (since pages start hidden)
+  const pageObserver = new MutationObserver(() => {
+    document.querySelectorAll('.reveal-up:not(.is-visible)').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        el.classList.add('is-visible');
+      }
+    });
+  });
+  document.querySelectorAll('.page').forEach(p => {
+    pageObserver.observe(p, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  // ---- 3. Button ripple micro-interaction ----
+  function addRipple(e) {
+    const btn = e.currentTarget;
+    const rect = btn.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    ripple.style.width = ripple.style.height = size + 'px';
+    ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+    ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    btn.appendChild(ripple);
+  }
+  if (!reduceMotion) {
+    document.querySelectorAll('.btn-generate, .btn-vote, .btn-secondary, .nav-tab, .theme-toggle')
+      .forEach(btn => btn.addEventListener('click', addRipple));
+  }
+
+  // ---- 4. Confetti burst on voting (purely decorative, additive listener) ----
+  function burstConfetti(originEl) {
+    if (reduceMotion || !originEl) return;
+    const rect = originEl.getBoundingClientRect();
+    const colors = ['#4F7DFF', '#F5C451', '#39D98A', '#FF5E5E', '#FFFFFF'];
+    const originX = rect.left + rect.width / 2;
+    const originY = rect.top + rect.height / 2;
+    for (let i = 0; i < 24; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 60 + Math.random() * 90;
+      piece.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      piece.style.setProperty('--dy', Math.sin(angle) * dist - 20 + 'px');
+      piece.style.setProperty('--rot', (Math.random() * 360) + 'deg');
+      piece.style.left = originX + 'px';
+      piece.style.top = originY + 'px';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDuration = (0.7 + Math.random() * 0.5) + 's';
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 1300);
+    }
+  }
+  document.getElementById('voteA')?.addEventListener('click', (e) => burstConfetti(e.currentTarget));
+  document.getElementById('voteB')?.addEventListener('click', (e) => burstConfetti(e.currentTarget));
+
+  // ---- 5. Gentle 3D tilt on hoverable cards ----
+  function attachTilt(selector, maxTilt) {
+    document.querySelectorAll(selector).forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        if (reduceMotion) return;
+        const rect = card.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const tiltX = (0.5 - py) * maxTilt;
+        const tiltY = (px - 0.5) * maxTilt;
+        card.style.transform = `translateY(-4px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+        card.style.setProperty('--mx', (px * 100) + '%');
+        card.style.setProperty('--my', (py * 100) + '%');
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  }
+  attachTilt('.about-card', 5);
+  attachTilt('.method-card', 4);
+  attachTilt('.contender-card', 3);
+
+  // ---- 6. Subtle floating particles inside the About section ----
+  const aboutSection = document.getElementById('aboutSection');
+  if (aboutSection && !reduceMotion) {
+    for (let i = 0; i < 10; i++) {
+      const p = document.createElement('div');
+      p.className = 'about-particle';
+      const size = 3 + Math.random() * 4;
+      p.style.width = p.style.height = size + 'px';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.top = Math.random() * 100 + '%';
+      p.style.animationDelay = (Math.random() * 6) + 's';
+      p.style.animationDuration = (6 + Math.random() * 6) + 's';
+      aboutSection.appendChild(p);
+    }
+  }
+
+  // ---- 7. Gentle parallax on background orbs while scrolling ----
+  if (!reduceMotion) {
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const orb1 = document.querySelector('.orb-1');
+        const orb2 = document.querySelector('.orb-2');
+        const orb3 = document.querySelector('.orb-3');
+        if (orb1) orb1.style.marginTop = (y * 0.08) + 'px';
+        if (orb2) orb2.style.marginTop = (-y * 0.05) + 'px';
+        if (orb3) orb3.style.marginTop = (y * 0.03) + 'px';
+        ticking = false;
+      });
+    }, { passive: true });
+  }
+
+  // ---- 8. Decorative custom cursor (desktop / fine-pointer only) ----
+  const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+  const cursorDot = document.getElementById('cursorDot');
+  const cursorRing = document.getElementById('cursorRing');
+
+  if (isFinePointer && cursorDot && cursorRing && !reduceMotion) {
+    let dotX = 0, dotY = 0, ringX = 0, ringY = 0;
+    let shown = false;
+
+    window.addEventListener('mousemove', (e) => {
+      dotX = e.clientX; dotY = e.clientY;
+      if (!shown) {
+        shown = true;
+        cursorDot.classList.add('cursor-visible');
+        cursorRing.classList.add('cursor-visible');
+        ringX = dotX; ringY = dotY;
+      }
+      cursorDot.style.left = dotX + 'px';
+      cursorDot.style.top = dotY + 'px';
+    });
+
+   window.addEventListener('mouseout', (e) => {
+  if (!e.relatedTarget && !e.toElement) {
+    cursorDot.classList.remove('cursor-visible');
+    cursorRing.classList.remove('cursor-visible');
+  }
 });
+
+window.addEventListener('mousemove', () => {
+  cursorDot.classList.add('cursor-visible');
+  cursorRing.classList.add('cursor-visible');
+});
+
+    function ringLoop() {
+      ringX += (dotX - ringX) * 0.18;
+      ringY += (dotY - ringY) * 0.18;
+      cursorRing.style.left = ringX + 'px';
+      cursorRing.style.top = ringY + 'px';
+      requestAnimationFrame(ringLoop);
+    }
+    requestAnimationFrame(ringLoop);
+
+    const hoverTargets = 'a, button, .btn-generate, .btn-vote, .btn-secondary, .nav-tab, .theme-toggle, .contender-card, .about-card, .method-card, .rank-card, textarea, input';
+    document.addEventListener('mouseover', (e) => {
+      if (e.target.closest(hoverTargets)) cursorRing.classList.add('cursor-hover');
+    });
+    document.addEventListener('mouseout', (e) => {
+      if (e.target.closest(hoverTargets)) cursorRing.classList.remove('cursor-hover');
+    });
+  }
+
+  // ---- 9. Subtle mouse-parallax on the hero content ----
+  const heroSection = document.getElementById('heroSection');
+  const heroParallaxEl = document.getElementById('heroContentParallax');
+  if (heroSection && heroParallaxEl && isFinePointer && !reduceMotion) {
+    heroParallaxEl.classList.add('hero-parallax');
+    heroSection.addEventListener('mousemove', (e) => {
+      const rect = heroSection.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width - 0.5;
+      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      heroParallaxEl.style.transform = `translate(${px * -10}px, ${py * -8}px)`;
+    });
+    heroSection.addEventListener('mouseleave', () => {
+      heroParallaxEl.style.transform = '';
+    });
+
+    document.querySelectorAll('.hero-piece-parallax').forEach((wrap, i) => {
+      heroSection.addEventListener('mousemove', (e) => {
+        const rect = heroSection.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width - 0.5;
+        const py = (e.clientY - rect.top) / rect.height - 0.5;
+        const strength = 14 + i * 4;
+        wrap.style.transform = `translate(${px * strength}px, ${py * strength}px)`;
+      });
+    });
+  }
+})();
+
+
+</script>
+<script>
+/* =========================================================
+   
+   ========================================================= */
+(function () {
+  const GENERATE_PATH = '/video/generate';
+
+  const messages = [
+    '✨ Analyzing your prompt...',
+    '🧠 Understanding your request...',
+    '🎬 Preparing the generation...',
+    '🤖 Creating your video...',
+    '🎨 Enhancing quality...',
+    '⚡ Rendering frames...',
+    '✨ Applying final touches...',
+    '🚀 Almost done...'
+  ];
+
+  // Known backend error codes → friendly copy. If the backend already
+  // sends a readable sentence in `error`/`message`, that text is shown
+  // as-is instead of this map (see friendlyError below).
+  const errorMap = {
+    insufficient_credits: 'Not enough credits.',
+    no_credits: 'Not enough credits.',
+    provider_unavailable: 'API provider unavailable.',
+    provider_error: 'API provider unavailable.',
+    auth_failed: 'Authentication failed.',
+    unauthorized: 'Authentication failed.',
+    invalid_api_key: 'Authentication failed.',
+    network_error: 'Network connection lost.',
+    timeout: 'Request timed out.',
+    request_timeout: 'Request timed out.',
+    server_error: 'Server error.',
+    internal_error: 'Server error.',
+    invalid_prompt: 'Invalid prompt.'
+  };
+
+  const overlay = document.getElementById('loadingOverlay');
+  const progressEl = document.getElementById('loadingProgress');
+  const textEl = document.getElementById('loadingText');
+  const retryBtn = document.getElementById('edenRetryBtn');
+  const generateBtn = document.getElementById('btnGenerate');
+  const newBattleBtn = document.getElementById('btnNewBattle');
+
+  if (!overlay || !progressEl || !textEl) return; // safety no-op if markup is missing
+
+  let msgTimer = null;
+  let progressTimer = null;
+  let msgIndex = 0;
+  let progress = 0;
+  let lastPrompt = '';
+
+  function setLoadingButtonsDisabled(disabled) {
+    if (generateBtn) generateBtn.disabled = disabled;
+    if (newBattleBtn) newBattleBtn.disabled = disabled;
+  }
+
+  function setText(msg) {
+    textEl.classList.remove('fade');
+    void textEl.offsetWidth; // restart the existing fade animation
+    textEl.textContent = msg;
+    textEl.classList.add('fade');
+  }
+
+  function scheduleNextMessage() {
+    const delay = 2000 + Math.random() * 2000; // 2–4s, loops for long generations
+    msgTimer = setTimeout(() => {
+      msgIndex = (msgIndex + 1) % messages.length;
+      setText(messages[msgIndex]);
+      scheduleNextMessage();
+    }, delay);
+  }
+
+  function startProgressCrawl() {
+    progress = 6;
+    progressEl.style.width = progress + '%';
+    progressTimer = setInterval(() => {
+      progress += (92 - progress) * 0.06; // eases toward ~92%, never claims completion early
+      progressEl.style.width = Math.min(progress, 92) + '%';
+    }, 300);
+  }
+
+  function stopTimers() {
+    clearTimeout(msgTimer);
+    clearInterval(progressTimer);
+    msgTimer = null;
+    progressTimer = null;
+  }
+
+  function showLoading() {
+    stopTimers();
+    overlay.classList.remove('eden-error');
+    overlay.style.display = 'flex';
+    setLoadingButtonsDisabled(true);
+    msgIndex = 0;
+    setText(messages[0]);
+    scheduleNextMessage();
+    startProgressCrawl();
+  }
+
+  function hideLoading() {
+    stopTimers();
+    progressEl.style.width = '100%';
+    setLoadingButtonsDisabled(false);
+    setTimeout(() => {
+      overlay.style.display = 'none';
+      overlay.classList.remove('eden-error');
+      progressEl.style.width = '0%';
+    }, 220);
+  }
+
+  function showError(message) {
+    stopTimers();
+    overlay.classList.add('eden-error');
+    progressEl.style.width = '100%';
+    setText(message || 'Unknown error.');
+    setLoadingButtonsDisabled(false);
+    // Auto-dismiss so it never blocks the UI. Your existing placeholder
+    // error text (already part of startBattle) remains visible underneath
+    // as a fallback the whole time.
+    setTimeout(() => {
+      if (overlay.classList.contains('eden-error')) {
+        overlay.style.display = 'none';
+        overlay.classList.remove('eden-error');
+        progressEl.style.width = '0%';
+      }
+    }, 5000);
+  }
+
+  function friendlyError(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    const key = trimmed.toLowerCase().replace(/[\s-]+/g, '_');
+    return errorMap[key] || trimmed; // trust the backend's own text if we don't recognize a code
+  }
+
+  retryBtn?.addEventListener('click', () => {
+    overlay.style.display = 'none';
+    overlay.classList.remove('eden-error');
+    if (lastPrompt && typeof window.startBattle === 'function') {
+      window.startBattle(lastPrompt); // reuses your existing generation flow as-is
+    }
+  });
+
+  // ---- Transparent fetch observer ----
+  // The exact same request goes out and the exact same response comes
+  // back to your app; this only peeks at a clone of the response.
+  const originalFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.indexOf(GENERATE_PATH) === -1) {
+      return originalFetch(input, init);
+    }
+
+    try {
+      const body = init && init.body ? JSON.parse(init.body) : null;
+      if (body && body.prompt) lastPrompt = body.prompt;
+    } catch (e) { /* ignore — purely cosmetic for the retry button */ }
+
+    showLoading();
+    const promise = originalFetch(input, init);
+
+    promise
+      .then((response) =>
+        response.clone().json().catch(() => null).then((data) => ({
+          status: response.status,
+          data
+        }))
+      )
+      .then(({ status, data }) => {
+        if (data && data.success) {
+          hideLoading();
+          return;
+        }
+        const raw = data && (data.error || data.message);
+        let friendly = friendlyError(raw);
+        if (!friendly) {
+          if (status === 401 || status === 403) friendly = 'Authentication failed.';
+          else if (status === 402) friendly = 'Not enough credits.';
+          else if (status === 408 || status === 504) friendly = 'Request timed out.';
+          else if (status === 502 || status === 503) friendly = 'API provider unavailable.';
+          else if (status >= 500) friendly = 'Server error.';
+          else friendly = 'Unknown error.';
+        }
+        showError(friendly);
+      })
+      .catch((err) => {
+        const msg = (err && err.message ? err.message : '').toLowerCase();
+        if (msg.indexOf('abort') !== -1 || msg.indexOf('timeout') !== -1) {
+          showError('Request timed out.');
+        } else if (msg.indexOf('fetch') !== -1 || msg.indexOf('network') !== -1) {
+          showError('Network connection lost.');
+        } else {
+          showError('Unknown error.');
+        }
+      });
+
+    return promise;
+  };
+})();
 </script>
 </body>
 </html>
